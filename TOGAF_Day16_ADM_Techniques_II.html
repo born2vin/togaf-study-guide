@@ -285,11 +285,11 @@ a.tile:hover .t { color: var(--red); }
 <div class="table-wrap">
 <table>
   <tr><th>Technique</th><th>Purpose</th></tr>
-  <tr><td><b>Implementation Factor Assessment and Deduction matrix</b></td><td>Records the factors that affect implementation (risks, issues, assumptions, dependencies), in three columns: <b>factor</b>, <b>description</b> and <b>deduction</b> (what it means for the plan)</td></tr>
-  <tr><td><b>Consolidated Gaps, Solutions and Dependencies matrix</b></td><td>Lists every gap from Phases B–D with potential solutions and their dependencies, as the basis for work packages</td></tr>
-  <tr><td><b>Architecture Definition Increments table</b></td><td>Shows which projects deliver which increments of the architecture across Transition Architectures</td></tr>
-  <tr><td><b>Transition Architecture State Evolution table</b></td><td>Shows the state of each building block in each Transition Architecture</td></tr>
-  <tr><td><b>Business Value Assessment</b></td><td>Plots each work package on a <b>value vs risk</b> matrix to support prioritization</td></tr>
+  <tr><td><b>Implementation Factor Catalog</b> (formerly the Implementation Factor Assessment and Deduction matrix)</td><td>Records factors such as risks, issues, assumptions, dependencies, actions and impacts, in three columns: <b>Factor</b>, <b>Description</b> and <b>Deduction</b> (what it means for the plan)</td></tr>
+  <tr><td><b>Consolidated Gaps, Solutions and Dependencies matrix</b></td><td>Columns: <b>#, Architecture Gap, Potential Solutions, Dependencies</b>. Groups gaps and assesses solutions; the dependencies drive projects and migration planning</td></tr>
+  <tr><td><b>Architecture Definition Increments table</b></td><td>Columns: <b>Project</b>, one column per <b>time period</b> (Transition Architecture), and <b>Comments</b>. Assigns project deliverables to each Transition Architecture</td></tr>
+  <tr><td><b>Transition Architecture State Evolution table</b></td><td>Shows, for each sub-domain and service, its state in each Transition Architecture using markers such as <b>new, retain, transition</b> and <b>replace</b></td></tr>
+  <tr><td><b>Business Value Assessment matrix</b></td><td>Plots each project on a <b>value index</b> against a <b>risk index</b>. Value criteria: compliance to principles, financial contribution, strategic alignment, competitive position. Risk criteria: size and complexity, technology, organizational capacity, impact of a failure. Each criterion is weighted</td></tr>
 </table>
 </div>
 
@@ -368,7 +368,7 @@ a.tile:hover .t { color: var(--red); }
 <div class="card">
   <ul>
     <li>Gap analysis checks people, process, data, application and technology gaps, and doubles as a quality check.</li>
-    <li>Migration planning techniques include the <b>Implementation Factor Assessment and Deduction matrix</b>, the <b>Consolidated Gaps, Solutions and Dependencies matrix</b> and the <b>Business Value Assessment</b>.</li>
+    <li>Migration planning techniques include the <b>Implementation Factor Catalog</b>, the <b>Consolidated Gaps, Solutions and Dependencies matrix</b> and the <b>Business Value Assessment</b>.</li>
     <li>Interoperability: <b>business, information, technical</b> categories and <b>four degrees</b>, consolidated in Phase E.</li>
     <li>Readiness assessment rates factors by <b>urgency, readiness status and difficulty</b>, and feeds actions into the migration plan.</li>
     <li>Risk: <b>effect × frequency</b> gives impact; know <b>initial</b> vs <b>residual</b>.</li>
@@ -400,7 +400,7 @@ a.tile:hover .t { color: var(--red); }
 <script>
 window.QUIZ_MINUTES = 20;
 const QUESTIONS = [
-  { q: "Which three columns make up the Implementation Factor Assessment and Deduction matrix?",
+  { q: "Which three columns make up the Implementation Factor Catalog?",
     o: ["Gap, solution, dependency","Factor, description, deduction","Risk, owner, due date","Value, risk, cost"],
     a: 1,
     r: "The matrix has <b>factor</b>, <b>description</b> and <b>deduction</b> columns: what the factor is, and what it means for the plan. A describes the Consolidated Gaps, Solutions and Dependencies matrix." },
@@ -409,7 +409,7 @@ const QUESTIONS = [
     a: 2,
     r: "The <b>Business Value Assessment</b> plots <b>value vs risk</b> to prioritize work packages. The tables in A and B describe how the architecture evolves across transitions." },
   { q: "Which table shows the state of each architecture building block in each Transition Architecture?",
-    o: ["Transition Architecture State Evolution table","Consolidated Gaps, Solutions and Dependencies matrix","Stakeholder Map Matrix","Implementation Factor Assessment and Deduction matrix"],
+    o: ["Transition Architecture State Evolution table","Consolidated Gaps, Solutions and Dependencies matrix","Stakeholder Map Matrix","Implementation Factor Catalog"],
     a: 0,
     r: "The <b>Transition Architecture State Evolution table</b> tracks each building block's state across the transitions." },
   { q: "Which are TOGAF's three categories of interoperability?",
@@ -555,7 +555,9 @@ const QUESTIONS = [
         if (document.getElementById("q" + i).classList.contains("correct")) topics[t][0]++;
       });
       let rows = "";
-      Object.entries(topics).forEach(([t, [c, n]]) => {
+      const order = window.TOPIC_ORDER || [];
+      const rank = t => (order.indexOf(t) + 1) || 999;
+      Object.entries(topics).sort((x, y) => rank(x[0]) - rank(y[0])).forEach(([t, [c, n]]) => {
         const p = Math.round(c / n * 100);
         rows += `<tr><td>${t}</td><td>${c} / ${n}</td><td><span class="bar"><i style="width:${p}%"></i></span></td><td class="${p >= 60 ? "ok" : "weak"}">${p >= 60 ? "OK" : "Revise"}</td></tr>`;
       });

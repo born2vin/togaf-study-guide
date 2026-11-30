@@ -32,13 +32,18 @@ A 25-day study programme for the **TOGAF Standard, 10th Edition** (Foundation an
 | 24 | Practitioner Scenarios II (Phases E–H) | [Open](TOGAF_Day24_Practitioner_Scenarios_E_to_H.html) |
 | 25 | Final Mock Exam | [Open](TOGAF_Day25_Final_Mock_Exam.html) |
 
+## Revision drills
+
+- [Concepts Deep Dive](TOGAF_Revision_Concepts.html): Concepts: 8 of 40 exam questions
+- [ADM Phase-by-Phase Reference](TOGAF_Revision_ADM_Reference.html): Introduction to the ADM: 14 of 40 exam questions
+
 ## Part 1 (Foundation) mock exams
 
-Three full-length mock exams in the real exam format: 40 questions, 60 minutes, 60% to pass.
+Three full-length mock exams in the real exam format (40 questions, 60 minutes, 60% to pass), weighted like the real paper: Concepts 8, ADM 14, ADM Techniques 6, Applying the ADM 4, Architecture Governance 3, Architecture Content 5.
 
-- [Part 1 Mock Exam 1: Warm-up](TOGAF_Part1_Mock_Exam_1_Warmup.html) (Level 1 · Warm-up)
-- [Part 1 Mock Exam 2: Exam Standard](TOGAF_Part1_Mock_Exam_2_Standard.html) (Level 2 · Exam standard)
-- [Part 1 Mock Exam 3: Challenging](TOGAF_Part1_Mock_Exam_3_Challenging.html) (Level 3 · Challenging)
+- [Part 1 Mock Exam 1: Exam Standard](TOGAF_Part1_Mock_Exam_1_Standard.html) (Level 1 · Exam standard)
+- [Part 1 Mock Exam 2: Tricky](TOGAF_Part1_Mock_Exam_2_Tricky.html) (Level 2 · Tricky)
+- [Part 1 Mock Exam 3: Hardest](TOGAF_Part1_Mock_Exam_3_Hardest.html) (Level 3 · Hardest)
 
 ## How the site is built
 

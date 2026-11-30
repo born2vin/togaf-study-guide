@@ -1,5 +1,5 @@
 [
-  { q: "Which three columns make up the Implementation Factor Assessment and Deduction matrix?",
+  { q: "Which three columns make up the Implementation Factor Catalog?",
     o: ["Gap, solution, dependency","Factor, description, deduction","Risk, owner, due date","Value, risk, cost"],
     a: 1,
     r: "The matrix has <b>factor</b>, <b>description</b> and <b>deduction</b> columns: what the factor is, and what it means for the plan. A describes the Consolidated Gaps, Solutions and Dependencies matrix." },
@@ -8,7 +8,7 @@
     a: 2,
     r: "The <b>Business Value Assessment</b> plots <b>value vs risk</b> to prioritize work packages. The tables in A and B describe how the architecture evolves across transitions." },
   { q: "Which table shows the state of each architecture building block in each Transition Architecture?",
-    o: ["Transition Architecture State Evolution table","Consolidated Gaps, Solutions and Dependencies matrix","Stakeholder Map Matrix","Implementation Factor Assessment and Deduction matrix"],
+    o: ["Transition Architecture State Evolution table","Consolidated Gaps, Solutions and Dependencies matrix","Stakeholder Map Matrix","Implementation Factor Catalog"],
     a: 0,
     r: "The <b>Transition Architecture State Evolution table</b> tracks each building block's state across the transitions." },
   { q: "Which are TOGAF's three categories of interoperability?",

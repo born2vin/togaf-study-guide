@@ -271,11 +271,11 @@ a.tile:hover .t { color: var(--red); }
 <div class="table-wrap">
 <table>
   <tr><th>Phase</th><th>A strong answer usually mentions</th></tr>
-  <tr><td><b>E</b></td><td>Corporate change attributes and business constraints · consolidating gaps, requirements and interoperability · dependencies · readiness and risk · the implementation and migration strategy · work packages · Transition Architectures that deliver value · the initial roadmap and plan</td></tr>
+  <tr><td><b>E</b></td><td>Corporate change attributes and business constraints · consolidating gaps, requirements and interoperability · dependencies · readiness and risk · the implementation and migration strategy · work packages · Transition Architectures that deliver value · defining the overall SBBs based on the ABBs · the initial roadmap and a draft plan</td></tr>
   <tr><td><b>F</b></td><td>Fitting the plan to existing management frameworks (business planning, portfolio/project, operations) · business value of each work package · resource estimates · prioritization by cost/benefit and risk · finalizing the roadmap and plan · Implementation Governance Model · lessons learned</td></tr>
   <tr><td><b>G</b></td><td>Architecture Contracts · compliance reviews with tailored checklists · the correct compliance level · Architecture Board involvement · time-bound dispensations with conditions · Change Requests · records in the Governance Repository</td></tr>
   <tr><td><b>H</b></td><td>Monitoring change drivers · analyzing the change's impact · classifying it (simplification, incremental, re-architecting) · the stakeholder rules of thumb · Requirements Impact Assessment · a new Request for Architecture Work where needed</td></tr>
-  <tr><td><b>Req. Mgmt</b></td><td>Recording the requirement in the repository · Requirements Impact Assessment on current and earlier phases · iterating back where needed · updating the ARS and, if scope changes, the Statement of Architecture Work</td></tr>
+  <tr><td><b>Req. Mgmt</b></td><td>Recording the requirement in the repository · assessing the impact on current and previous phases (generating a Requirements Impact Statement) · iterating back where needed · updating the ARS and, if scope changes, the Statement of Architecture Work</td></tr>
 </table>
 </div>
 
@@ -341,10 +341,10 @@ const QUESTIONS = [
     s: "<p><b>Northgate Insurance</b> has completed Phases B to D for a programme to modernize its claims handling. The gap analyses identified 42 gaps across business processes, data, applications and technology. Several are linked: for example, the new claims portal cannot go live until a customer identity service exists.</p><p>The executive team has a limited annual budget, wants visible benefits within nine months, and has made clear that the business cannot absorb a single large cutover. A readiness assessment in Phase A found low readiness in two regional claims centres.</p>",
     q: "You are starting Phase E. Which approach best describes what you should do?",
     o: ["Group the gaps into projects by department, and plan a single coordinated cutover to the Target Architecture at the end of the programme, to minimize the time spent running old and new systems in parallel.",
-        "Consolidate the gap analysis results from Phases B–D, for example in a Consolidated Gaps, Solutions and Dependencies matrix; review consolidated requirements and reconcile interoperability requirements; refine dependencies such as the identity service; confirm readiness and risk, including the two regional centres; formulate an evolutionary implementation and migration strategy; group gaps into work packages; define Transition Architectures that each deliver business value; and create the initial Architecture Roadmap and Implementation and Migration Plan.",
+        "Consolidate the gap analysis results from Phases B–D, for example in a Consolidated Gaps, Solutions and Dependencies matrix; review consolidated requirements and reconcile interoperability requirements; refine dependencies such as the identity service; confirm readiness and risk, including the two regional centres; formulate an evolutionary implementation and migration strategy; group gaps into work packages; define Transition Architectures that each deliver business value; define the overall Solution Building Blocks based on the ABBs; and create the initial Architecture Roadmap and a draft Implementation and Migration Plan.",
         "Ask each department to propose and fund its own projects to close the gaps that affect it, and combine the proposals into a roadmap.",
         "Move straight to Phase G and start implementing the most visible gaps, such as the claims portal, so that the executive team sees benefits quickly."],
-    r: "<b>B (5 points)</b> follows the Phase E steps and fits the constraints: it handles dependencies, considers readiness and risk, and chooses an evolutionary strategy with Transition Architectures to deliver value early without a big cutover. <b>A (3 points)</b> consolidates gaps into projects, but a single cutover is a revolutionary strategy the business has said it cannot absorb, and it ignores dependencies and readiness. <b>C (1 point)</b> produces projects, but fragments the programme by department and misses enterprise-wide consolidation, dependencies and interoperability. <b>D (0 points)</b> skips Phases E and F altogether, and the portal cannot go live without the identity service anyway." },
+    r: "<b>B (5 points)</b> follows the Phase E steps and fits the constraints: it handles dependencies, considers readiness and risk, chooses an evolutionary strategy with Transition Architectures to deliver value early without a big cutover, and covers Phase E's third objective, defining the overall SBBs. <b>A (3 points)</b> consolidates gaps into projects, but a single cutover is a revolutionary strategy the business has said it cannot absorb, and it ignores dependencies and readiness. <b>C (1 point)</b> produces projects, but fragments the programme by department and misses enterprise-wide consolidation, dependencies and interoperability. <b>D (0 points)</b> skips Phases E and F altogether, and the portal cannot go live without the identity service anyway." },
 
   { t: "Phase F", a: 3, p: [0, 3, 1, 5],
     s: "<p>Northgate's Phase E produced a roadmap with three Transition Architectures and 11 work packages. The company already runs a quarterly <b>portfolio management</b> process, led by the PMO, which approves funding for all projects. The operations department has a change freeze every December.</p><p>Two senior sponsors are each pressing for their own work packages to go first. The Finance Director wants to see the value and risk of each package before committing funds.</p>",
@@ -475,7 +475,9 @@ const QUESTIONS = [
         if (document.getElementById("q" + i).classList.contains("correct")) topics[t][0]++;
       });
       let rows = "";
-      Object.entries(topics).forEach(([t, [c, n]]) => {
+      const order = window.TOPIC_ORDER || [];
+      const rank = t => (order.indexOf(t) + 1) || 999;
+      Object.entries(topics).sort((x, y) => rank(x[0]) - rank(y[0])).forEach(([t, [c, n]]) => {
         const p = Math.round(c / n * 100);
         rows += `<tr><td>${t}</td><td>${c} / ${n}</td><td><span class="bar"><i style="width:${p}%"></i></span></td><td class="${p >= 60 ? "ok" : "weak"}">${p >= 60 ? "OK" : "Revise"}</td></tr>`;
       });

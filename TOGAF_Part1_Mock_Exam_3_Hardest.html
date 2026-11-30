@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1 Mock Exam 3: Hardest · TOGAF Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   TOGAF Explained — shared template
+   Vox-style explainer layout · Société Générale-inspired palette (red/black)
+   Edit this file to change the look of every day at once, then run build.py.
+   ========================================================================== */
+:root {
+  --red: #e60028;          /* primary accent */
+  --red-dark: #b8001f;
+  --ink: #111111;          /* headlines, masthead */
+  --text: #222222;
+  --muted: #666666;
+  --rule: #e3e3e3;
+  --paper: #ffffff;
+  --wash: #f6f6f4;         /* soft panels */
+  --mark: rgba(230, 0, 40, 0.16);   /* highlighter */
+  --ok: #1f7a4a; --ok-soft: #e8f4ed;
+  --bad: #c4001f; --bad-soft: #fde9ec;
+  --mid: #8a5a00; --mid-soft: #fff3d6;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --red: #ff4d5e; --red-dark: #ff7a86;
+    --ink: #f3f3f3; --text: #e2e2e2; --muted: #a3a3a3;
+    --rule: #333333; --paper: #141414; --wash: #1d1d1d;
+    --mark: rgba(255, 77, 94, 0.26);
+    --ok: #5fcf8f; --ok-soft: #16301f; --bad: #ff7a86; --bad-soft: #3a1a1e;
+    --mid: #f2c14e; --mid-soft: #332a12;
+  }
+}
+:root[data-theme="dark"] {
+  --red: #ff4d5e; --red-dark: #ff7a86;
+  --ink: #f3f3f3; --text: #e2e2e2; --muted: #a3a3a3;
+  --rule: #333333; --paper: #141414; --wash: #1d1d1d;
+  --mark: rgba(255, 77, 94, 0.26);
+  --ok: #5fcf8f; --ok-soft: #16301f; --bad: #ff7a86; --bad-soft: #3a1a1e;
+    --mid: #f2c14e; --mid-soft: #332a12;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--text);
+  font: 19px/1.65 var(--serif); }
+a { color: inherit; }
+
+/* ---------- Masthead ---------- */
+.masthead { background: #000; color: #fff; border-top: 6px solid var(--red); }
+.masthead .in { max-width: 1080px; margin: 0 auto; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font: 900 20px/1 var(--sans); letter-spacing: -.02em; text-decoration: none; color: #fff; }
+.brand span { color: var(--red); }
+.masthead .sect { font: 700 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #bbb; text-decoration: none; }
+.masthead .sect:hover { color: #fff; }
+
+/* ---------- Article header ---------- */
+.hero { max-width: 1080px; margin: 0 auto; padding: 40px 16px 8px; }
+.kicker { font: 800 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.hero h1 { font: 900 clamp(34px, 6vw, 60px)/1.02 var(--sans); letter-spacing: -.035em;
+  color: var(--ink); margin: 14px 0 16px; max-width: 900px; }
+.dek { font: 400 clamp(19px, 2.4vw, 23px)/1.45 var(--serif); color: var(--muted); max-width: 760px; margin: 0; }
+.byline { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule);
+  font: 500 13px/1.4 var(--sans); color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.byline b { color: var(--ink); }
+.progress { height: 4px; background: var(--rule); margin-top: 14px; max-width: 760px; }
+.progress i { display: block; height: 100%; background: var(--red); }
+
+/* ---------- Layout ---------- */
+.layout { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 980px) { .layout { grid-template-columns: 240px minmax(0, 680px); } }
+article { min-width: 0; }
+
+/* Table of contents — "In this explainer" */
+.toc { font-family: var(--sans); }
+.toc h4 { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  margin: 0 0 12px; color: var(--ink); border-top: 4px solid var(--ink); padding-top: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.toc li { counter-increment: t; border-bottom: 1px solid var(--rule); }
+.toc a { display: flex; gap: 10px; padding: 9px 0; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.toc a::before { content: counter(t, decimal-leading-zero); color: var(--red); font-weight: 800; }
+.toc a:hover { color: var(--red); }
+@media (min-width: 980px) { .toc { position: sticky; top: 16px; align-self: start; } }
+@media (max-width: 979px) {
+  .toc details { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .toc h4 { border: 0; padding: 12px 0; margin: 0; cursor: pointer; }
+}
+
+/* ---------- Body typography ---------- */
+article > p, article li { color: var(--text); }
+article p { margin: 0 0 1.1em; }
+article b, article strong { font-weight: 700; color: var(--ink); }
+ul, ol { padding-left: 1.3em; }
+li { margin: .3em 0; }
+li::marker { color: var(--red); font-weight: 700; }
+
+article h2 { font: 900 clamp(26px, 3.6vw, 34px)/1.12 var(--sans); letter-spacing: -.025em;
+  color: var(--ink); margin: 56px 0 18px; scroll-margin-top: 16px; }
+article h2 .num { display: block; font: 800 14px/1 var(--sans); letter-spacing: .14em; color: var(--red); margin-bottom: 10px; }
+article h3 { font: 800 21px/1.25 var(--sans); letter-spacing: -.01em; color: var(--ink); margin: 34px 0 12px; }
+
+/* Highlighter: key phrases in definitions */
+.def b, mark { background: linear-gradient(transparent 58%, var(--mark) 58%); padding: 0 .08em; color: var(--ink); }
+
+/* ---------- Explainer cards ---------- */
+.card { background: var(--wash); padding: 20px 22px; margin: 22px 0; border-radius: 0; }
+.card > :last-child { margin-bottom: 0; }
+.card.def { background: transparent; border-left: 6px solid var(--red); padding: 4px 0 4px 20px;
+  font: 400 21px/1.55 var(--serif); color: var(--ink); }
+.card.tip { background: var(--paper); border: 2px solid var(--ink); position: relative; padding-top: 30px; font-size: 17px; }
+.card.tip::before { content: "Tip"; position: absolute; top: -12px; left: 16px; background: var(--ink); color: var(--paper);
+  font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; }
+.card.tip.trap { border-color: var(--red); }
+.card.tip.trap::before { content: "Exam trap"; background: var(--red); color: #fff; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; margin: 22px 0; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); }
+th { background: var(--ink); color: var(--paper); text-align: left; font-weight: 700; padding: 10px 12px; font-size: 13px; letter-spacing: .03em; }
+td { border-bottom: 1px solid var(--rule); padding: 11px 12px; vertical-align: top; }
+td b { color: var(--ink); }
+tr:nth-child(even) td { background: var(--wash); }
+td ul { margin: 0; padding-left: 1.1em; }
+
+/* ---------- Flow chains (vertical explainer flow) ---------- */
+.chain { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 26px 0; font-family: var(--sans); max-width: 460px; }
+.chain .box { background: var(--paper); border: 2px solid var(--ink); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.chain .box b { font-size: 16px; line-height: 1.25; color: var(--ink); }
+.chain .box small { color: var(--muted); font-size: 14px; }
+.chain .arrow { align-self: flex-start; margin-left: 22px; padding: 6px 0 6px 14px; border-left: 2px solid var(--red);
+  font: 800 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+
+/* ---------- ADM grid (Day 1) ---------- */
+.adm { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px; background: var(--rule);
+  border: 2px solid var(--ink); margin: 22px 0; font: 14px/1.45 var(--sans); }
+.adm div { background: var(--paper); padding: 12px; }
+.adm b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.adm .center { background: var(--red); color: #fff; }
+.adm .center b { color: #fff; }
+
+/* ---------- Takeaway ---------- */
+#summary { border-top: 6px solid var(--red); padding-top: 18px; }
+#summary + .card { background: var(--ink); color: var(--paper); padding: 24px 26px; }
+#summary + .card b, #summary + .card li, #summary + .card p { color: var(--paper); }
+#summary + .card li::marker { color: var(--red); }
+
+/* ---------- Quiz ---------- */
+.quiz-head { margin-top: 64px; background: var(--red); color: #fff; padding: 26px 24px; font-family: var(--sans); }
+.quiz-head .kicker { color: #fff; opacity: .85; }
+.quiz-head h2 { color: #fff; margin: 10px 0 6px; }
+.quiz-head p { margin: 0; font: 400 17px/1.5 var(--serif); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; font-family: var(--sans); }
+.controls.sticky { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--rule); margin: 0 0 8px; }
+button { font: 700 15px/1 var(--sans); padding: 13px 20px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; border-radius: 0; }
+button:hover { background: var(--red); border-color: var(--red); color: #fff; }
+button.secondary { background: transparent; color: var(--ink); }
+#timer { font: 800 22px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); margin-left: auto; }
+#timer.low { color: var(--red); }
+#score { font: 800 20px/1.3 var(--sans); color: var(--ink); width: 100%; }
+
+.q { border-top: 2px solid var(--ink); padding: 18px 0 8px; margin: 26px 0 0; }
+.q .qn { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.q p.stem { font: 700 19px/1.4 var(--sans); color: var(--ink); margin: 8px 0 14px; }
+.q p.stem i { font-weight: 700; }
+.q label { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; margin: 6px 0; border: 1px solid var(--rule);
+  cursor: pointer; font: 400 16px/1.45 var(--sans); background: var(--paper); }
+.q label:hover { border-color: var(--ink); }
+.q label .lt { font-weight: 800; color: var(--muted); min-width: 1.2em; }
+.q input { position: absolute; opacity: 0; pointer-events: none; }
+.q label:has(input:checked) { border: 2px solid var(--ink); padding: 10px 13px; }
+.q label:has(input:checked) .lt { color: var(--red); }
+.q input:focus-visible + .lt { outline: 2px solid var(--red); outline-offset: 2px; }
+label.is-answer { background: var(--ok-soft) !important; border: 2px solid var(--ok) !important; padding: 10px 13px !important; }
+label.is-wrong { background: var(--bad-soft) !important; border: 2px solid var(--bad) !important; padding: 10px 13px !important; }
+label.is-partial { background: var(--mid-soft) !important; border: 2px solid var(--mid) !important; padding: 10px 13px !important; }
+.q .pts { margin-left: auto; padding-left: 10px; white-space: nowrap; font: 800 12px/1.6 var(--sans); color: var(--muted); }
+.q .is-answer .pts { color: var(--ok); }
+.q.partial .reason { border-left-color: var(--mid); }
+.q.partial .verdict { color: var(--mid); }
+.scenario { background: var(--wash); border-left: 4px solid var(--ink); padding: 14px 18px; margin: 10px 0 14px; font: 400 17px/1.6 var(--serif); }
+.scenario p { margin: 0 0 .8em; }
+.scenario > :last-child { margin-bottom: 0; }
+.reason { display: none; margin: 14px 0 6px; padding: 14px 16px; background: var(--wash); border-left: 4px solid var(--ink); font-size: 16px; line-height: 1.55; }
+.show .reason { display: block; }
+.q.correct .reason { border-left-color: var(--ok); }
+.q.wrong .reason { border-left-color: var(--bad); }
+.verdict { font: 800 14px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+.q.correct .verdict { color: var(--ok); } .q.wrong .verdict { color: var(--bad); }
+
+#answered { font: 600 14px/1 var(--sans); color: var(--muted); }
+#breakdown { margin: 8px 0 24px; }
+#breakdown h3 { margin-top: 12px; }
+#breakdown .bar { display: block; height: 8px; background: var(--rule); min-width: 80px; }
+#breakdown .bar i { display: block; height: 100%; background: var(--ink); }
+#breakdown td.ok { color: var(--ok); font-weight: 700; }
+#breakdown td.weak { color: var(--bad); font-weight: 700; }
+
+/* ---------- Exam facts strip ---------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; background: var(--ink); border: 2px solid var(--ink); margin: 22px 0; font-family: var(--sans); }
+.facts div { background: var(--paper); padding: 14px; }
+.facts b { display: block; font: 900 28px/1 var(--sans); color: var(--red); letter-spacing: -.02em; }
+.facts span { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.level { display: inline-block; font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; background: var(--ink); color: var(--paper); margin-top: 10px; }
+.tile .lvl { font: 800 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+
+/* ---------- Prev / next ---------- */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; font-family: var(--sans); }
+.pager a { display: block; border-top: 4px solid var(--ink); padding: 12px 0; text-decoration: none; }
+.pager a:hover { border-color: var(--red); }
+.pager small { display: block; font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+.pager span { font-weight: 800; color: var(--ink); line-height: 1.25; }
+.pager .next { text-align: right; grid-column: 2; }
+
+footer.site { background: #000; color: #aaa; font: 13px/1.5 var(--sans); }
+footer.site .in { max-width: 1080px; margin: 0 auto; padding: 22px 16px; }
+
+/* ---------- Index page ---------- */
+.series { max-width: 1080px; margin: 0 auto; padding: 8px 16px 64px; }
+.series h2 { font: 900 24px/1.1 var(--sans); letter-spacing: -.02em; color: var(--ink); border-top: 4px solid var(--ink); padding-top: 12px; margin: 40px 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 24px; }
+.tile { display: block; text-decoration: none; border-top: 2px solid var(--rule); padding-top: 12px; font-family: var(--sans); }
+a.tile { border-top-color: var(--ink); }
+a.tile:hover { border-top-color: var(--red); }
+a.tile:hover .t { color: var(--red); }
+.tile .n { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.tile .t { font: 800 19px/1.2 var(--sans); color: var(--ink); margin-top: 8px; letter-spacing: -.01em; }
+.tile .d { font: 400 15px/1.45 var(--serif); color: var(--muted); margin-top: 6px; }
+.tile.soon .n { color: var(--muted); }
+.tile.soon .t { color: var(--muted); }
+.tile.soon .n::after { content: " · Coming soon"; font-weight: 600; }
+
+@media print {
+  .masthead, .toc, .controls, .pager, footer.site { display: none; }
+  .reason { display: block; }
+  .layout { display: block; }
+  body { font-size: 12pt; }
+}
+
+</style>
+</head>
+<body>
+<div class="masthead"><div class="in">
+  <a class="brand" href="index.html">TOGAF<span>.</span>Explained</a>
+  <a class="sect" href="index.html">All 25 days</a>
+</div></div>
+
+<header class="hero">
+  <div class="kicker">Mock Exam 3 of 3 · TOGAF EA Foundation (Part 1)</div>
+  <h1>Part 1 Mock Exam 3: Hardest</h1>
+  <p class="dek">40 questions harder than the real exam, built around the traps that cost marks. Score 70% here and you have a real margin.</p>
+  <span class="level">Level 3 · Hardest</span>
+  <div class="byline"><span><b>TOGAF Explained</b></span><span>40 questions</span><span>60 minutes</span><span>Pass mark 60%</span><span>TOGAF Standard, 10th Edition</span></div>
+</header>
+<div class="layout">
+  <aside class="toc">
+    <details open><summary style="list-style:none"><h4>In this exam</h4></summary>
+    <ol><li><a href="#about">About This Paper</a></li><li><a href="#coverage">Weighted Like the Real Exam</a></li><li><a href="#technique">Exam Technique for Tricky Questions</a></li><li><a href="#quiz">Start the exam</a></li></ol></details>
+  </aside>
+  <article>
+    <div class="facts">
+      <div><b>40</b><span>questions</span></div>
+      <div><b>60</b><span>minutes</span></div>
+      <div><b>24</b><span>correct to pass (60%)</span></div>
+      <div><b>1</b><span>correct answer each</span></div>
+    </div>
+<h2 id="about"><span class="num">01</span>About This Paper</h2>
+<p>This paper is <b>harder than the real exam</b>. It tests the order of steps, exact output lists, near-identical definitions and multi-statement combinations, where knowing "roughly" isn't enough.</p>
+<div class="card tip"><b>70% or more</b> here means you have a comfortable margin on exam day.</div>
+<p>All three papers follow the real <b>TOGAF Enterprise Architecture Part 1</b> format (40 questions, 60 minutes, closed book, pass mark 60%) and use different questions, so you can take them in order without repeats.</p>
+
+<h2 id="coverage"><span class="num">02</span>Weighted Like the Real Exam</h2>
+<p>The questions follow the section split on a real Part 1 score report. After you submit, you get your score for each section under the same names the real report uses.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Section</th><th>Qs</th><th>What is tested</th><th>Revise</th></tr>
+  <tr><td><b>Concepts</b></td><td>8</td><td>Definitions, core concepts, EA services, abstraction levels, documentation set</td><td><a href="TOGAF_Revision_Concepts.html">Concepts Deep Dive</a></td></tr><tr><td><b>Introduction to the ADM</b></td><td>14</td><td>Objectives, steps, inputs and outputs of every phase and Requirements Management</td><td><a href="TOGAF_Revision_ADM_Reference.html">ADM Phase-by-Phase Reference</a></td></tr><tr><td><b>Introduction to ADM Techniques</b></td><td>6</td><td>Principles, stakeholders, gap analysis, migration planning, interoperability, readiness, risk, alternatives</td><td>Days 15–16</td></tr><tr><td><b>Introduction to Applying the ADM</b></td><td>4</td><td>Iteration cycles, landscape levels, partitioning, styles</td><td>Day 14</td></tr><tr><td><b>Introduction to Architecture Governance</b></td><td>3</td><td>Architecture Board, governance characteristics, contracts, compliance, dispensations</td><td>Day 20</td></tr><tr><td><b>Architecture Content</b></td><td>5</td><td>Content framework, work products, building blocks, continuum, repository, standards</td><td>Days 17–19</td></tr>
+</table>
+</div>
+<div class="card tip trap">Concepts and the ADM together are <b>22 of the 40</b> questions. If either section scores below 60% in your breakdown, redo the matching revision drill before the next paper.</div>
+
+<h2 id="technique"><span class="num">03</span>Exam Technique for Tricky Questions</h2>
+<ul>
+  <li><b>Read the stem twice.</b> Underline NOT, first, last, immediately after, and output (vs input).</li>
+  <li><b>For "which phase" questions,</b> ask which phase the exact wording belongs to. Phases often have similar-sounding steps (for example, Phase A "assess readiness" vs Phase E "confirm readiness and risk").</li>
+  <li><b>For combination questions,</b> decide true or false for each statement first, then find the matching option.</li>
+  <li><b>For definitions,</b> look for the key phrase: "single aspect" (ABB), "candidate solution which conforms" (SBB), "contractually specified" (deliverable).</li>
+  <li><b>Pace:</b> 90 seconds per question. Answer everything; there is no penalty for a wrong answer.</li>
+</ul>
+
+    <section class="quiz-head" id="quiz">
+      <div class="kicker">Exam conditions</div>
+      <h2>Start Mock Exam 3</h2>
+      <p>Closed book, 40 questions, 60 minutes. Start the timer, answer every question, then submit to see your score, a breakdown by topic, and the reasoning for every option.</p>
+    </section>
+    <div class="controls sticky">
+      <button id="startBtn">Start 60-min timer</button>
+      <span id="answered"></span>
+      <span id="timer">60:00</span>
+    </div>
+    <div id="questions"></div>
+    <div class="controls">
+      <button id="submitBtn">Submit exam</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <span id="score"></span>
+    </div>
+    <div id="breakdown" hidden></div>
+    <nav class="pager"><a class="prev" href="TOGAF_Part1_Mock_Exam_2_Tricky.html"><small>← Mock Exam 2</small><span>Level 2 · Tricky</span></a></nav>
+  </article>
+</div>
+<script>if (window.innerWidth < 980) document.querySelector(".toc details").removeAttribute("open");</script>
+<script>
+window.QUIZ_MINUTES = 60;
+window.TOPIC_ORDER = ["Concepts", "Introduction to the ADM", "Introduction to ADM Techniques", "Introduction to Applying the ADM", "Introduction to Architecture Governance", "Architecture Content"];
+const QUESTIONS = [
+  { t: "Architecture Content", q: "A process flow diagram describes a target call-handling process. Which statement is correct?",
+    o: ["The diagram is a deliverable and the process is an artifact","The diagram is the artifact, and the call-handling process it describes is a building block","The process is a viewpoint and the diagram is a concern","The diagram and the process are both building blocks"],
+    a: 1,
+    r: "This is the 10th Edition's own example: the process flow diagram is an <b>artifact</b> (artifacts are views of building blocks), and the target call-handling process is the <b>building block</b>." },
+  { t: "Introduction to the ADM", q: "Which of the following are outputs of the Preliminary Phase?<br>1. Request for Architecture Work<br>2. Architecture Governance Framework<br>3. Communications Plan<br>4. Initial Architecture Repository",
+    o: ["1, 2, 3 and 4","1, 3 and 4","1, 2 and 4","2 and 3 only"],
+    a: 2,
+    r: "Statements <b>1, 2 and 4</b> are Preliminary outputs. The <b>Communications Plan</b> is a Phase A output." },
+  { t: "Introduction to ADM Techniques", q: "When assessing each business transformation readiness factor, which three ratings does TOGAF suggest?",
+    o: ["Urgency, readiness status and degree of difficulty to fix","Value, risk and cost","Power, interest and attitude","Effect, frequency and impact"],
+    a: 0,
+    r: "Readiness factors are rated by <b>urgency</b>, <b>readiness status</b> and <b>degree of difficulty to fix</b>. Effect and frequency are risk assessment; power and interest are stakeholder analysis." },
+  { t: "Concepts", q: "Which Enterprise Architecture Service delivers Enterprise Architecture Capability assessments and improvement recommendations?",
+    o: ["Enterprise Support Services","Development Support Services","Enterprise Architecture Practice Development Support Services","Architecture Planning Services"],
+    a: 2,
+    r: "<b>EA Practice Development Support Services</b> deliver capability assessments and improvement recommendations to architecture organization decision-makers. The trap is Enterprise Support, which delivers <i>assessment reports</i> to C-level management about the enterprise, not about the EA practice." },
+  { t: "Introduction to the ADM", q: "Which is the correct order of these Phase H steps?<br>1. Manage risks<br>2. Deploy monitoring tools<br>3. Provide analysis for architecture change management<br>4. Establish value realization process",
+    o: ["2, 4, 1, 3","4, 2, 1, 3","4, 2, 3, 1","4, 1, 2, 3"],
+    a: 1,
+    r: "Phase H runs: <b>establish value realization</b> → <b>deploy monitoring tools</b> → <b>manage risks</b> → <b>provide analysis</b> → develop change requirements → manage governance → activate change. So the order is 4, 2, 1, 3." },
+  { t: "Concepts", q: "An organization already uses DoDAF's content model and asks whether it must switch to the TOGAF Content Framework. What does the 10th Edition suggest?",
+    o: ["It should stop using any content framework and rely on the ADM alone","It must use both frameworks in full, side by side","It must switch, because only the TOGAF Content Framework is permitted","Selecting a content framework is essential, but the choice is less important; alternatives such as DoDAF can be used, usually adapted to the organization's needs"],
+    a: 3,
+    r: "The standard says <b>selecting</b> a content framework is essential but the <b>choice</b> is less important, and it names Zachman, DoDAF and NAF as alternatives, usually adapted to the organization." },
+  { t: "Introduction to Applying the ADM", q: "When might a new iteration of the Preliminary Phase be needed?",
+    o: ["After every completed project, without exception","When the results of Phase A, or changes identified in Phase H, show that the Architecture Capability needs to change","Never; the Preliminary Phase is performed only once","Only when the organization adopts a new version of TOGAF"],
+    a: 1,
+    r: "A new Preliminary iteration may follow <b>Phase A results</b> or <b>Phase H changes</b> that affect the Architecture Capability. It is neither mandatory after every project nor a one-off." },
+  { t: "Introduction to Applying the ADM", q: "How can architecture levels be handled when applying the ADM?",
+    o: ["Only through Phase H","Levels are not supported by the ADM","Only by running one ADM cycle per level, strictly in sequence","Either through iterations within a single ADM cycle, or through a hierarchy of concurrently executed ADM processes"],
+    a: 3,
+    r: "Levels can be handled <b>either</b> by iterating within a single ADM cycle <b>or</b> by a <b>hierarchy of concurrently executed ADM processes</b>." },
+  { t: "Architecture Content", q: "Which statement about logical and physical components is correct?",
+    o: ["Logical components are used only in the Data Architecture","Physical components are always cloud services","A logical component is an implementation-independent encapsulation of capability; a physical component is a specific realization of it","A logical component is a specific product and version; a physical component is vendor-neutral"],
+    a: 2,
+    r: "<b>Logical</b> components are implementation-independent (close to ABBs); <b>physical</b> components are specific realizations (close to SBBs). The first option swaps them." },
+  { t: "Introduction to the ADM", q: "Which statements about Phase E are correct?<br>1. It generates the initial complete version of the Architecture Roadmap.<br>2. It defines the overall SBBs to finalize the Target Architecture, based on the ABBs.<br>3. It produces the detailed Implementation and Migration Plan.<br>4. Its outputs include Capability Assessments.",
+    o: ["1 and 4 only","1, 2 and 3","2, 3 and 4","1, 2 and 4"],
+    a: 3,
+    r: "Statements <b>1, 2 and 4</b> are correct. Phase E produces only a <b>draft</b> Implementation and Migration Plan; the <b>detailed</b> plan comes from Phase F." },
+  { t: "Introduction to Architecture Governance", q: "Which of the following are among TOGAF's characteristics of governance?<br>1. Discipline<br>2. Transparency<br>3. Profitability<br>4. Independence",
+    o: ["1, 2 and 4","1, 2 and 3","1 and 3 only","2, 3 and 4"],
+    a: 0,
+    r: "Discipline, Transparency and Independence are among the six characteristics, with Accountability, Responsibility and Fairness. <b>Profitability</b> is not one of them." },
+  { t: "Introduction to ADM Techniques", q: "Which columns make up the Consolidated Gaps, Solutions, and Dependencies Matrix?",
+    o: ["Sub-Domain, Service, Transition Architecture 1, 2, 3","Factor, Description, Deduction","#, Architecture Gap, Potential Solutions, Dependencies","Project, one column per time period, Comments"],
+    a: 2,
+    r: "It has <b>#, Architecture Gap, Potential Solutions and Dependencies</b>. The other sets belong to the Implementation Factor Catalog, the Architecture Definition Increments Table and the Transition Architecture State Evolution Table." },
+  { t: "Introduction to the ADM", q: "Which is the correct order of these Phase A steps?<br>1. Develop the Architecture Vision<br>2. Define the scope<br>3. Evaluate capabilities<br>4. Identify the business transformation risks and mitigation activities",
+    o: ["2, 3, 1, 4","3, 1, 2, 4","2, 1, 3, 4","3, 2, 1, 4"],
+    a: 3,
+    r: "Phase A runs: … <b>evaluate capabilities</b> → assess readiness → <b>define the scope</b> → confirm principles → <b>develop the Architecture Vision</b> → value propositions and KPIs → <b>identify transformation risks</b> → Statement of Architecture Work. So the order is 3, 2, 1, 4." },
+  { t: "Concepts", q: "An experienced Enterprise Architect produces architecture project plans for architecture team leaders, so that the architecture team is properly resourced. Which Enterprise Architecture Service is this?",
+    o: ["Enterprise Support Services","Architecture Planning Services","Design Support Services","Enterprise Architecture Practice Development Support Services"],
+    a: 1,
+    r: "This is <b>Architecture Planning Services</b>: consumers are architecture team leaders, the provider is an experienced Enterprise Architect, and the result is architecture project plans and a resourced team." },
+  { t: "Concepts", q: "Which architecture abstraction level allocates and implements the components that realize the logical components?",
+    o: ["Physical","Logical","Conceptual","Contextual"],
+    a: 0,
+    r: "The <b>Physical</b> level (\"with what\") allocates and implements real components that realize the logical ones. The Logical level identifies the <i>kinds</i> of components, independent of implementation." },
+  { t: "Introduction to the ADM", q: "Which Requirements Management step comes immediately after \"Baseline requirements\"?",
+    o: ["Identify/document requirements","Assess impact of changed requirements on current and previous ADM phases","Monitor baseline requirements","Update the Architecture Requirements Repository"],
+    a: 2,
+    r: "The sequence starts: identify/document → baseline → <b>monitor baseline requirements</b> → identify new and changed requirements → …" },
+  { t: "Introduction to Architecture Governance", q: "An implementation implements only some of the specified features, every feature it does implement is covered by and follows the specification, and it adds nothing extra. What is its compliance level?",
+    o: ["Conformant","Compliant","Consistent","Fully Conformant"],
+    a: 1,
+    r: "Only part of the spec, all correct, and nothing extra, is <b>Compliant</b>. Conformant would implement <i>all</i> the spec (plus extras); Consistent would also add features outside the spec; Fully Conformant would match exactly." },
+  { t: "Introduction to the ADM", q: "Which phase has exactly three objectives in the 10th Edition, one of which is to determine whether an incremental approach is required?",
+    o: ["Phase F","Phase H","Phase E","Phase A"],
+    a: 2,
+    r: "<b>Phase E</b>: the initial complete roadmap; whether an incremental approach (Transition Architectures) is required; and defining the overall SBBs. Phase F and Phase H also have three objectives, but neither covers the incremental approach." },
+  { t: "Introduction to the ADM", q: "Which statements about Requirements Management are correct?<br>1. It ensures requirements are available for use by each phase as the phase is executed.<br>2. It includes implementing requirements arising from Phase H.<br>3. It produces the Statement of Architecture Work.<br>4. It includes assessing and revising gap analysis for past phases.",
+    o: ["1, 2 and 4","2, 3 and 4","1, 2 and 3","1 and 3 only"],
+    a: 0,
+    r: "Statements <b>1, 2 and 4</b> are correct. The Statement of Architecture Work is a Phase A output; Requirements Management outputs changed requirements and an updated Requirements Specification." },
+  { t: "Concepts", q: "Which statement about the Enterprise Continuum is NOT correct?",
+    o: ["It is a categorization mechanism for classifying architecture and solution artifacts","It is the physical store in which the outputs of the ADM are held","It explains how generic solutions can be leveraged and specialized to support an organization's requirements","It covers artifacts both internal and external to the Architecture Repository"],
+    a: 1,
+    r: "Storing outputs is the role of the <b>Architecture Repository</b>. The Enterprise Continuum is a way of <b>categorizing</b> what is stored, and it covers external assets too." },
+  { t: "Introduction to the ADM", q: "Which Phase F step comes immediately after \"Assign a business value to each work package\"?",
+    o: ["Estimate resource requirements, project timings, and availability/delivery vehicle","Confirm management framework interactions for the Implementation and Migration Plan","Complete the Implementation and Migration Plan","Prioritize the migration projects through a cost/benefit assessment and risk validation"],
+    a: 0,
+    r: "Phase F runs: confirm management framework interactions → assign business value → <b>estimate resources, timings and delivery vehicles</b> → prioritize → confirm roadmap → complete the plan → complete the cycle and document lessons learned." },
+  { t: "Architecture Content", q: "What is the correct order of a standard's lifecycle in the Standards Library?",
+    o: ["Provisional, Proposed, Standard, Retired, Phasing-Out","Proposed, Standard, Provisional, Phasing-Out, Retired","Standard, Proposed, Provisional, Phasing-Out, Retired","Proposed, Provisional, Standard, Phasing-Out, Retired"],
+    a: 3,
+    r: "A standard moves from <b>Proposed → Provisional (trial) → Standard (active) → Phasing-Out (deprecated) → Retired (obsolete)</b>." },
+  { t: "Architecture Content", q: "Which of the following is NOT a component of the Architecture Repository?",
+    o: ["Deployment Repository","Architecture Requirements Repository","Architecture Metamodel","Solutions Landscape"],
+    a: 0,
+    r: "The <b>Deployment Repository</b> is part of the wider <b>Enterprise Repository</b>, alongside the Detailed Design and Service Management repositories, not a component of the Architecture Repository. The other three are Architecture Repository components." },
+  { t: "Concepts", q: "Which statement about enterprise agility in the 10th Edition is correct?",
+    o: ["It means using Scrum for all architecture work","It applies only to the Technology Architecture","It is broader than agile software development, and TOGAF supports it through partitions, levels and iteration","It requires abandoning the ADM in favour of agile methods"],
+    a: 2,
+    r: "Enterprise agility is <b>broader than agile software development</b>. TOGAF supports it with <b>partitions</b>, <b>levels</b> and iteration, without abandoning the ADM." },
+  { t: "Introduction to the ADM", q: "Which statement about Phase G is correct?",
+    o: ["It produces the Implementation Governance Model","Its objectives include performing governance functions for any implementation-driven architecture Change Requests","It finalizes the Architecture Roadmap","Its first step is to perform Enterprise Architecture compliance reviews"],
+    a: 1,
+    r: "Phase G's second objective covers governance functions for the solution and <b>implementation-driven Change Requests</b>. The Implementation Governance Model is a Phase F output, compliance reviews are Phase G's fourth step, and the roadmap is finalized in Phase F." },
+  { t: "Introduction to the ADM", q: "Which of the following are outputs of Phase F?<br>1. Implementation Governance Model<br>2. Requests for Architecture Work for a new iteration of the ADM cycle (if any)<br>3. Architecture Contract (signed)<br>4. Re-usable ABBs",
+    o: ["1 and 3 only","2, 3 and 4","1, 3 and 4","1, 2 and 4"],
+    a: 3,
+    r: "Statements <b>1, 2 and 4</b> are Phase F outputs. The <b>signed</b> Architecture Contract is a Phase G output." },
+  { t: "Introduction to Architecture Governance", q: "A project cannot meet an approved technology standard in time for a regulatory deadline. Which response best fits TOGAF governance?",
+    o: ["Rewrite the standard so the project becomes compliant","Refer the case to the Architecture Board, which may grant a time-bound dispensation with conditions, recorded in the Governance Repository","Stop the project and restart the ADM from the Preliminary Phase","Let the project ignore the standard permanently"],
+    a: 1,
+    r: "The <b>Architecture Board</b> can grant a <b>time-bound dispensation</b>, usually with conditions such as a plan to become compliant, and the decision is recorded. The other options either undermine governance or overreact." },
+  { t: "Introduction to ADM Techniques", q: "Which technique plans a series of Transition Architectures and assigns project deliverables to each, using columns for project, time periods and comments?",
+    o: ["Transition Architecture State Evolution Table","Implementation Factor Catalog","Business Value Assessment matrix","Architecture Definition Increments Table"],
+    a: 3,
+    r: "That is the <b>Architecture Definition Increments Table</b>. The State Evolution Table shows the state of each service in each transition, using new, retain, transition and replace." },
+  { t: "Introduction to ADM Techniques", q: "Which set lists ONLY value criteria from the Business Value Assessment matrix?",
+    o: ["Compliance to principles, financial contribution, strategic alignment, competitive position","Strategic alignment, competitive position, impact of a failure, organizational capacity","Size and complexity, technology, organizational capacity, impact of a failure","Compliance to principles, financial contribution, size and complexity, technology"],
+    a: 0,
+    r: "The <b>value</b> criteria are compliance to principles, financial contribution, strategic alignment and competitive position. Size and complexity, technology, organizational capacity and impact of a failure are <b>risk</b> criteria, and the middle options mix the two." },
+  { t: "Concepts", q: "Which statements are correct?<br>1. An ABB is a constituent of the architecture model that describes a single aspect of the overall model.<br>2. An SBB is a candidate solution which conforms to the specification of an ABB.<br>3. An artifact is contractually specified and formally signed off by stakeholders.<br>4. A building block is a (potentially re-usable) component of capability that can be combined with other building blocks.",
+    o: ["1 and 3 only","1, 2 and 3","1, 2 and 4","2, 3 and 4"],
+    a: 2,
+    r: "Statements <b>1, 2 and 4</b> are the 10th Edition definitions. Statement 3 describes a <b>deliverable</b>; an artifact is an architectural work product that describes an aspect of the architecture." },
+  { t: "Introduction to ADM Techniques", q: "Which statement best distinguishes patterns from building blocks?",
+    o: ["Patterns replace building blocks in the 10th Edition","Patterns are vendor products; building blocks are abstract ideas","Building blocks describe trade-offs; patterns describe interfaces","Building blocks are what you use; patterns can tell you how you use them, when, why, and what trade-offs you have to make"],
+    a: 3,
+    r: "TOGAF's own wording is that <b>building blocks are what you use</b>, while <b>patterns tell you how, when and why to use them, and the trade-offs</b> involved." },
+  { t: "Introduction to ADM Techniques", q: "A CFO has a lot of influence over funding but little interest in the architecture's details. How should this stakeholder be managed?",
+    o: ["Keep Informed","Keep Satisfied","Minimal Effort","Key Players"],
+    a: 1,
+    r: "High power with low interest calls for <b>Keep Satisfied</b>. Key Players have high power and high interest; Keep Informed is low power and high interest." },
+  { t: "Introduction to the ADM", q: "\"Confirm readiness and risk for business transformation\" is a step in which phase?",
+    o: ["Phase A","Phase H","Phase F","Phase E"],
+    a: 3,
+    r: "It is a <b>Phase E</b> step. Phase A has two similar but different steps: \"Assess readiness for business transformation\" and \"Identify the business transformation risks and mitigation activities\"." },
+  { t: "Introduction to the ADM", q: "Which Phase H outputs are listed as being for maintenance changes?<br>1. Architecture updates<br>2. Changes to architecture framework and principles<br>3. New Request for Architecture Work<br>4. Statement of Architecture Work, updated if necessary",
+    o: ["1 and 2 only","3 and 4 only","1, 2 and 3","1, 2 and 4"],
+    a: 0,
+    r: "Only <b>1 and 2</b> are labelled \"for maintenance changes\". The new Request for Architecture Work is for <b>major</b> changes, and the Statement of Architecture Work is updated if necessary, without a change type attached." },
+  { t: "Concepts", q: "Which statements are correct?<br>1. TOGAF embraces but does not strictly adhere to ISO/IEC/IEEE 42010:2011 terminology.<br>2. TOGAF defines a second meaning of \"architecture\", depending on context.<br>3. TOGAF's second meaning is \"a formal description of a system, or a detailed plan of the system at component level\".<br>4. The ADM diagram is best viewed as a reference model defining what has to be done.",
+    o: ["1, 2 and 3","1 and 3 only","1, 2 and 4","2, 3 and 4"],
+    a: 2,
+    r: "Statements <b>1, 2 and 4</b> are correct. The wording in statement 3 is the <b>old</b> 42010:2007-based definition used in TOGAF 9.0. The 10th Edition's second meaning is \"the structure of components, their inter-relationships, and the principles and guidelines governing their design and evolution over time\"." },
+  { t: "Introduction to Applying the ADM", q: "Which are reasons TOGAF gives for partitioning the Enterprise Architecture?<br>1. Conflicts between the architectures of different organizational units<br>2. Different teams working on different parts of the architecture at the same time<br>3. Re-use through modular architecture segments<br>4. Removing the need for an Architecture Repository",
+    o: ["3 only","1, 2 and 3","1 and 4","2, 3 and 4"],
+    a: 1,
+    r: "Statements <b>1, 2 and 3</b> are reasons TOGAF gives. Partitions still need the Architecture Repository and governance to keep them consistent." },
+  { t: "Introduction to the ADM", q: "Which statement about Architecture Principles in the ADM is correct?",
+    o: ["They are first defined in Phase B, alongside the Business Architecture","They are produced only by Requirements Management","They are identified and established in the Preliminary Phase, then confirmed and elaborated in Phase A, including business principles","They are first established in Phase A and confirmed in the Preliminary Phase"],
+    a: 2,
+    r: "Principles are <b>identified and established in the Preliminary Phase</b>, then <b>confirmed and elaborated in Phase A</b>, where business principles are included too. The first option reverses the order." },
+  { t: "Architecture Content", q: "Which levels of granularity is the Architecture Landscape held at?",
+    o: ["Strategic, Segment, Capability","Baseline, Transition, Target","Contextual, Conceptual, Logical, Physical","Foundation, Common Systems, Industry, Organization-Specific"],
+    a: 0,
+    r: "The landscape is held at <b>Strategic, Segment and Capability</b> levels. The first set is the Architecture Continuum, the second set are architecture states, and the last set are abstraction levels: all real TOGAF lists, which is the trap." },
+  { t: "Introduction to Applying the ADM", q: "If one architecture style becomes dominant in an organization, what does the 10th Edition suggest the practitioner may need to do?",
+    o: ["Skip Phases B, C and D","Revisit the Preliminary Phase","Create a fifth architecture domain for the style","Abandon the ADM"],
+    a: 1,
+    r: "The dominance of one style may lead the practitioner to <b>revisit the Preliminary Phase</b>, to re-tailor the framework. The standard does not suggest abandoning the ADM or adding domains." },
+  { t: "Introduction to the ADM", q: "Which is the correct order of these steps of Phases B, C and D?<br>1. Conduct a formal stakeholder review<br>2. Define candidate roadmap components<br>3. Finalize the architecture<br>4. Resolve impacts across the Architecture Landscape",
+    o: ["2, 4, 1, 3","4, 2, 1, 3","2, 1, 4, 3","2, 4, 3, 1"],
+    a: 0,
+    r: "The order is <b>define candidate roadmap components → resolve impacts → formal stakeholder review → finalize</b>, then create/update the ADD." }
+];
+// Shared quiz engine. Expects a global QUESTIONS array:
+// { q: stem HTML, o: [option HTML...], a: index of correct option, r: reasoning HTML, t: optional topic,
+//   s: optional scenario HTML shown above the stem, p: optional points per option (Part 2 gradient scoring, e.g. [3,5,0,1]) }
+// Optional globals: QUIZ_MINUTES (default 20). If questions carry a topic (t),
+// a per-topic score breakdown is shown after grading.
+(function () {
+  const MINUTES = window.QUIZ_MINUTES || 20;
+  const container = document.getElementById("questions");
+  const letters = "ABCDEF";
+  const lettered = item => item.o.length > 2;
+
+  QUESTIONS.forEach((item, i) => {
+    const div = document.createElement("div");
+    div.className = "q"; div.id = "q" + i;
+    let html = `<div class="qn">${item.s ? "Scenario" : "Question"} ${i + 1} of ${QUESTIONS.length}</div>`;
+    if (item.s) html += `<div class="scenario">${item.s}</div>`;
+    html += `<p class="stem">${item.q}</p>`;
+    item.o.forEach((opt, j) => {
+      const lt = lettered(item) ? letters[j] : (j === 0 ? "T" : "F");
+      html += `<label><input type="radio" name="q${i}" value="${j}"><span class="lt">${lt}</span><span>${opt}</span><span class="pts"></span></label>`;
+    });
+    const best = item.p ? item.p.indexOf(5) : item.a;
+    const ans = lettered(item) ? `${letters[best]}. ${item.o[best]}` : item.o[best];
+    html += `<div class="reason"><span class="verdict"></span>${item.p ? "Best answer" : "Correct answer"}: <b>${ans}</b><br>${item.r}</div>`;
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+
+  const answeredEl = document.getElementById("answered");
+  function countAnswered() {
+    if (answeredEl) answeredEl.textContent = `${document.querySelectorAll(".q input:checked").length} / ${QUESTIONS.length} answered`;
+  }
+  container.addEventListener("change", countAnswered);
+  countAnswered();
+
+  let seconds = MINUTES * 60, timerId = null;
+  const timerEl = document.getElementById("timer");
+  const startBtn = document.getElementById("startBtn");
+  function renderTime() {
+    const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const s = String(seconds % 60).padStart(2, "0");
+    timerEl.textContent = `${m}:${s}`;
+    timerEl.classList.toggle("low", seconds <= 120);
+  }
+  function stop() { if (timerId) { clearInterval(timerId); timerId = null; } startBtn.textContent = `Start ${MINUTES}-min timer`; }
+  startBtn.onclick = () => {
+    if (timerId) return;
+    startBtn.textContent = "Timer running…";
+    timerId = setInterval(() => {
+      seconds--; renderTime();
+      if (seconds <= 0) { stop(); timerEl.textContent = "Time's up"; grade(); }
+    }, 1000);
+  };
+
+  function grade() {
+    stop();
+    let score = 0, max = 0;
+    const NAMES = { 5: "Best answer", 3: "Second-best answer", 1: "Third-best answer", 0: "Distractor" };
+    QUESTIONS.forEach((item, i) => {
+      const div = document.getElementById("q" + i);
+      const chosen = div.querySelector("input:checked");
+      const labels = div.querySelectorAll("label");
+      labels.forEach(l => l.classList.remove("is-answer", "is-wrong", "is-partial"));
+      const verdict = div.querySelector(".verdict");
+      div.classList.remove("correct", "wrong", "partial");
+      if (item.p) {
+        const best = item.p.indexOf(5);
+        labels.forEach((l, j) => { l.querySelector(".pts").textContent = `${item.p[j]} pt${item.p[j] === 1 ? "" : "s"}`; });
+        labels[best].classList.add("is-answer");
+        const pts = chosen ? item.p[Number(chosen.value)] : 0;
+        score += pts; max += 5; item._pts = pts;
+        if (chosen && pts < 5) labels[Number(chosen.value)].classList.add(pts > 0 ? "is-partial" : "is-wrong");
+        div.classList.add(pts === 5 ? "correct" : pts > 0 ? "partial" : "wrong");
+        verdict.textContent = chosen ? `${NAMES[pts]} · ${pts} of 5 points` : "Not answered · 0 of 5 points";
+        div.classList.add("show");
+        return;
+      }
+      max += 1;
+      labels[item.a].classList.add("is-answer");
+      if (chosen && Number(chosen.value) === item.a) {
+        score++; div.classList.add("correct"); verdict.textContent = "Correct";
+      } else {
+        div.classList.add("wrong");
+        if (chosen) labels[Number(chosen.value)].classList.add("is-wrong");
+        verdict.textContent = chosen ? "Not quite" : "Not answered";
+      }
+      div.classList.add("show");
+    });
+    const pct = Math.round(score / max * 100);
+    const el = document.getElementById("score");
+    const unit = QUESTIONS.some(q => q.p) ? " points" : "";
+    el.textContent = `You scored ${score} / ${max}${unit} (${pct}%) — ${pct >= 60 ? "Pass" : "Below the 60% pass mark"}`;
+    const bd = document.getElementById("breakdown");
+    if (bd && QUESTIONS.some(q => q.t)) {
+      const topics = {};
+      QUESTIONS.forEach((item, i) => {
+        const t = item.t || "Other"; topics[t] = topics[t] || [0, 0];
+        if (item.p) { topics[t][0] += item._pts || 0; topics[t][1] += 5; return; }
+        topics[t][1]++;
+        if (document.getElementById("q" + i).classList.contains("correct")) topics[t][0]++;
+      });
+      let rows = "";
+      const order = window.TOPIC_ORDER || [];
+      const rank = t => (order.indexOf(t) + 1) || 999;
+      Object.entries(topics).sort((x, y) => rank(x[0]) - rank(y[0])).forEach(([t, [c, n]]) => {
+        const p = Math.round(c / n * 100);
+        rows += `<tr><td>${t}</td><td>${c} / ${n}</td><td><span class="bar"><i style="width:${p}%"></i></span></td><td class="${p >= 60 ? "ok" : "weak"}">${p >= 60 ? "OK" : "Revise"}</td></tr>`;
+      });
+      bd.innerHTML = `<h3>Your score by topic</h3><div class="table-wrap"><table><tr><th>Topic</th><th>Score</th><th></th><th></th></tr>${rows}</table></div>`;
+      bd.hidden = false;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  document.getElementById("submitBtn").onclick = grade;
+  document.getElementById("resetBtn").onclick = () => {
+    stop(); seconds = MINUTES * 60; renderTime();
+    document.querySelectorAll(".q input[type=radio]").forEach(r => r.checked = false);
+    document.querySelectorAll(".q").forEach(d => {
+      d.classList.remove("show", "correct", "wrong", "partial");
+      d.querySelectorAll("label").forEach(l => l.classList.remove("is-answer", "is-wrong", "is-partial"));
+      d.querySelectorAll(".pts").forEach(x => x.textContent = "");
+    });
+    document.getElementById("score").textContent = "";
+    const bd = document.getElementById("breakdown"); if (bd) { bd.hidden = true; bd.innerHTML = ""; }
+    countAnswered();
+    document.getElementById("quiz").scrollIntoView({ behavior: "smooth" });
+  };
+})();
+
+</script>
+<footer class="site"><div class="in"><i class="fa fa-heart" style="font-size:24px;color:red">&hearts;</i> Created by Vinay Somashekara | Unofficial study material for the TOGAF Standard, 10th Edition. TOGAF is a registered trademark of The Open Group.</div></footer>
+</body>
+</html>

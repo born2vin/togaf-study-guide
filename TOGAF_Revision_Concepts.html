@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts Deep Dive · TOGAF Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   TOGAF Explained — shared template
+   Vox-style explainer layout · Société Générale-inspired palette (red/black)
+   Edit this file to change the look of every day at once, then run build.py.
+   ========================================================================== */
+:root {
+  --red: #e60028;          /* primary accent */
+  --red-dark: #b8001f;
+  --ink: #111111;          /* headlines, masthead */
+  --text: #222222;
+  --muted: #666666;
+  --rule: #e3e3e3;
+  --paper: #ffffff;
+  --wash: #f6f6f4;         /* soft panels */
+  --mark: rgba(230, 0, 40, 0.16);   /* highlighter */
+  --ok: #1f7a4a; --ok-soft: #e8f4ed;
+  --bad: #c4001f; --bad-soft: #fde9ec;
+  --mid: #8a5a00; --mid-soft: #fff3d6;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --red: #ff4d5e; --red-dark: #ff7a86;
+    --ink: #f3f3f3; --text: #e2e2e2; --muted: #a3a3a3;
+    --rule: #333333; --paper: #141414; --wash: #1d1d1d;
+    --mark: rgba(255, 77, 94, 0.26);
+    --ok: #5fcf8f; --ok-soft: #16301f; --bad: #ff7a86; --bad-soft: #3a1a1e;
+    --mid: #f2c14e; --mid-soft: #332a12;
+  }
+}
+:root[data-theme="dark"] {
+  --red: #ff4d5e; --red-dark: #ff7a86;
+  --ink: #f3f3f3; --text: #e2e2e2; --muted: #a3a3a3;
+  --rule: #333333; --paper: #141414; --wash: #1d1d1d;
+  --mark: rgba(255, 77, 94, 0.26);
+  --ok: #5fcf8f; --ok-soft: #16301f; --bad: #ff7a86; --bad-soft: #3a1a1e;
+    --mid: #f2c14e; --mid-soft: #332a12;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--text);
+  font: 19px/1.65 var(--serif); }
+a { color: inherit; }
+
+/* ---------- Masthead ---------- */
+.masthead { background: #000; color: #fff; border-top: 6px solid var(--red); }
+.masthead .in { max-width: 1080px; margin: 0 auto; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font: 900 20px/1 var(--sans); letter-spacing: -.02em; text-decoration: none; color: #fff; }
+.brand span { color: var(--red); }
+.masthead .sect { font: 700 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #bbb; text-decoration: none; }
+.masthead .sect:hover { color: #fff; }
+
+/* ---------- Article header ---------- */
+.hero { max-width: 1080px; margin: 0 auto; padding: 40px 16px 8px; }
+.kicker { font: 800 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.hero h1 { font: 900 clamp(34px, 6vw, 60px)/1.02 var(--sans); letter-spacing: -.035em;
+  color: var(--ink); margin: 14px 0 16px; max-width: 900px; }
+.dek { font: 400 clamp(19px, 2.4vw, 23px)/1.45 var(--serif); color: var(--muted); max-width: 760px; margin: 0; }
+.byline { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule);
+  font: 500 13px/1.4 var(--sans); color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.byline b { color: var(--ink); }
+.progress { height: 4px; background: var(--rule); margin-top: 14px; max-width: 760px; }
+.progress i { display: block; height: 100%; background: var(--red); }
+
+/* ---------- Layout ---------- */
+.layout { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 980px) { .layout { grid-template-columns: 240px minmax(0, 680px); } }
+article { min-width: 0; }
+
+/* Table of contents — "In this explainer" */
+.toc { font-family: var(--sans); }
+.toc h4 { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  margin: 0 0 12px; color: var(--ink); border-top: 4px solid var(--ink); padding-top: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.toc li { counter-increment: t; border-bottom: 1px solid var(--rule); }
+.toc a { display: flex; gap: 10px; padding: 9px 0; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.toc a::before { content: counter(t, decimal-leading-zero); color: var(--red); font-weight: 800; }
+.toc a:hover { color: var(--red); }
+@media (min-width: 980px) { .toc { position: sticky; top: 16px; align-self: start; } }
+@media (max-width: 979px) {
+  .toc details { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .toc h4 { border: 0; padding: 12px 0; margin: 0; cursor: pointer; }
+}
+
+/* ---------- Body typography ---------- */
+article > p, article li { color: var(--text); }
+article p { margin: 0 0 1.1em; }
+article b, article strong { font-weight: 700; color: var(--ink); }
+ul, ol { padding-left: 1.3em; }
+li { margin: .3em 0; }
+li::marker { color: var(--red); font-weight: 700; }
+
+article h2 { font: 900 clamp(26px, 3.6vw, 34px)/1.12 var(--sans); letter-spacing: -.025em;
+  color: var(--ink); margin: 56px 0 18px; scroll-margin-top: 16px; }
+article h2 .num { display: block; font: 800 14px/1 var(--sans); letter-spacing: .14em; color: var(--red); margin-bottom: 10px; }
+article h3 { font: 800 21px/1.25 var(--sans); letter-spacing: -.01em; color: var(--ink); margin: 34px 0 12px; }
+
+/* Highlighter: key phrases in definitions */
+.def b, mark { background: linear-gradient(transparent 58%, var(--mark) 58%); padding: 0 .08em; color: var(--ink); }
+
+/* ---------- Explainer cards ---------- */
+.card { background: var(--wash); padding: 20px 22px; margin: 22px 0; border-radius: 0; }
+.card > :last-child { margin-bottom: 0; }
+.card.def { background: transparent; border-left: 6px solid var(--red); padding: 4px 0 4px 20px;
+  font: 400 21px/1.55 var(--serif); color: var(--ink); }
+.card.tip { background: var(--paper); border: 2px solid var(--ink); position: relative; padding-top: 30px; font-size: 17px; }
+.card.tip::before { content: "Tip"; position: absolute; top: -12px; left: 16px; background: var(--ink); color: var(--paper);
+  font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; }
+.card.tip.trap { border-color: var(--red); }
+.card.tip.trap::before { content: "Exam trap"; background: var(--red); color: #fff; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; margin: 22px 0; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); }
+th { background: var(--ink); color: var(--paper); text-align: left; font-weight: 700; padding: 10px 12px; font-size: 13px; letter-spacing: .03em; }
+td { border-bottom: 1px solid var(--rule); padding: 11px 12px; vertical-align: top; }
+td b { color: var(--ink); }
+tr:nth-child(even) td { background: var(--wash); }
+td ul { margin: 0; padding-left: 1.1em; }
+
+/* ---------- Flow chains (vertical explainer flow) ---------- */
+.chain { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 26px 0; font-family: var(--sans); max-width: 460px; }
+.chain .box { background: var(--paper); border: 2px solid var(--ink); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.chain .box b { font-size: 16px; line-height: 1.25; color: var(--ink); }
+.chain .box small { color: var(--muted); font-size: 14px; }
+.chain .arrow { align-self: flex-start; margin-left: 22px; padding: 6px 0 6px 14px; border-left: 2px solid var(--red);
+  font: 800 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+
+/* ---------- ADM grid (Day 1) ---------- */
+.adm { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px; background: var(--rule);
+  border: 2px solid var(--ink); margin: 22px 0; font: 14px/1.45 var(--sans); }
+.adm div { background: var(--paper); padding: 12px; }
+.adm b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.adm .center { background: var(--red); color: #fff; }
+.adm .center b { color: #fff; }
+
+/* ---------- Takeaway ---------- */
+#summary { border-top: 6px solid var(--red); padding-top: 18px; }
+#summary + .card { background: var(--ink); color: var(--paper); padding: 24px 26px; }
+#summary + .card b, #summary + .card li, #summary + .card p { color: var(--paper); }
+#summary + .card li::marker { color: var(--red); }
+
+/* ---------- Quiz ---------- */
+.quiz-head { margin-top: 64px; background: var(--red); color: #fff; padding: 26px 24px; font-family: var(--sans); }
+.quiz-head .kicker { color: #fff; opacity: .85; }
+.quiz-head h2 { color: #fff; margin: 10px 0 6px; }
+.quiz-head p { margin: 0; font: 400 17px/1.5 var(--serif); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; font-family: var(--sans); }
+.controls.sticky { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--rule); margin: 0 0 8px; }
+button { font: 700 15px/1 var(--sans); padding: 13px 20px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; border-radius: 0; }
+button:hover { background: var(--red); border-color: var(--red); color: #fff; }
+button.secondary { background: transparent; color: var(--ink); }
+#timer { font: 800 22px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); margin-left: auto; }
+#timer.low { color: var(--red); }
+#score { font: 800 20px/1.3 var(--sans); color: var(--ink); width: 100%; }
+
+.q { border-top: 2px solid var(--ink); padding: 18px 0 8px; margin: 26px 0 0; }
+.q .qn { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.q p.stem { font: 700 19px/1.4 var(--sans); color: var(--ink); margin: 8px 0 14px; }
+.q p.stem i { font-weight: 700; }
+.q label { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; margin: 6px 0; border: 1px solid var(--rule);
+  cursor: pointer; font: 400 16px/1.45 var(--sans); background: var(--paper); }
+.q label:hover { border-color: var(--ink); }
+.q label .lt { font-weight: 800; color: var(--muted); min-width: 1.2em; }
+.q input { position: absolute; opacity: 0; pointer-events: none; }
+.q label:has(input:checked) { border: 2px solid var(--ink); padding: 10px 13px; }
+.q label:has(input:checked) .lt { color: var(--red); }
+.q input:focus-visible + .lt { outline: 2px solid var(--red); outline-offset: 2px; }
+label.is-answer { background: var(--ok-soft) !important; border: 2px solid var(--ok) !important; padding: 10px 13px !important; }
+label.is-wrong { background: var(--bad-soft) !important; border: 2px solid var(--bad) !important; padding: 10px 13px !important; }
+label.is-partial { background: var(--mid-soft) !important; border: 2px solid var(--mid) !important; padding: 10px 13px !important; }
+.q .pts { margin-left: auto; padding-left: 10px; white-space: nowrap; font: 800 12px/1.6 var(--sans); color: var(--muted); }
+.q .is-answer .pts { color: var(--ok); }
+.q.partial .reason { border-left-color: var(--mid); }
+.q.partial .verdict { color: var(--mid); }
+.scenario { background: var(--wash); border-left: 4px solid var(--ink); padding: 14px 18px; margin: 10px 0 14px; font: 400 17px/1.6 var(--serif); }
+.scenario p { margin: 0 0 .8em; }
+.scenario > :last-child { margin-bottom: 0; }
+.reason { display: none; margin: 14px 0 6px; padding: 14px 16px; background: var(--wash); border-left: 4px solid var(--ink); font-size: 16px; line-height: 1.55; }
+.show .reason { display: block; }
+.q.correct .reason { border-left-color: var(--ok); }
+.q.wrong .reason { border-left-color: var(--bad); }
+.verdict { font: 800 14px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+.q.correct .verdict { color: var(--ok); } .q.wrong .verdict { color: var(--bad); }
+
+#answered { font: 600 14px/1 var(--sans); color: var(--muted); }
+#breakdown { margin: 8px 0 24px; }
+#breakdown h3 { margin-top: 12px; }
+#breakdown .bar { display: block; height: 8px; background: var(--rule); min-width: 80px; }
+#breakdown .bar i { display: block; height: 100%; background: var(--ink); }
+#breakdown td.ok { color: var(--ok); font-weight: 700; }
+#breakdown td.weak { color: var(--bad); font-weight: 700; }
+
+/* ---------- Exam facts strip ---------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; background: var(--ink); border: 2px solid var(--ink); margin: 22px 0; font-family: var(--sans); }
+.facts div { background: var(--paper); padding: 14px; }
+.facts b { display: block; font: 900 28px/1 var(--sans); color: var(--red); letter-spacing: -.02em; }
+.facts span { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.level { display: inline-block; font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; background: var(--ink); color: var(--paper); margin-top: 10px; }
+.tile .lvl { font: 800 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+
+/* ---------- Prev / next ---------- */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; font-family: var(--sans); }
+.pager a { display: block; border-top: 4px solid var(--ink); padding: 12px 0; text-decoration: none; }
+.pager a:hover { border-color: var(--red); }
+.pager small { display: block; font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+.pager span { font-weight: 800; color: var(--ink); line-height: 1.25; }
+.pager .next { text-align: right; grid-column: 2; }
+
+footer.site { background: #000; color: #aaa; font: 13px/1.5 var(--sans); }
+footer.site .in { max-width: 1080px; margin: 0 auto; padding: 22px 16px; }
+
+/* ---------- Index page ---------- */
+.series { max-width: 1080px; margin: 0 auto; padding: 8px 16px 64px; }
+.series h2 { font: 900 24px/1.1 var(--sans); letter-spacing: -.02em; color: var(--ink); border-top: 4px solid var(--ink); padding-top: 12px; margin: 40px 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 24px; }
+.tile { display: block; text-decoration: none; border-top: 2px solid var(--rule); padding-top: 12px; font-family: var(--sans); }
+a.tile { border-top-color: var(--ink); }
+a.tile:hover { border-top-color: var(--red); }
+a.tile:hover .t { color: var(--red); }
+.tile .n { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.tile .t { font: 800 19px/1.2 var(--sans); color: var(--ink); margin-top: 8px; letter-spacing: -.01em; }
+.tile .d { font: 400 15px/1.45 var(--serif); color: var(--muted); margin-top: 6px; }
+.tile.soon .n { color: var(--muted); }
+.tile.soon .t { color: var(--muted); }
+.tile.soon .n::after { content: " · Coming soon"; font-weight: 600; }
+
+@media print {
+  .masthead, .toc, .controls, .pager, footer.site { display: none; }
+  .reason { display: block; }
+  .layout { display: block; }
+  body { font-size: 12pt; }
+}
+
+</style>
+</head>
+<body>
+<div class="masthead"><div class="in">
+  <a class="brand" href="index.html">TOGAF<span>.</span>Explained</a>
+  <a class="sect" href="index.html">All 25 days</a>
+</div></div>
+
+<header class="hero">
+  <div class="kicker">Revision drill · Concepts: 8 of 40 exam questions</div>
+  <h1>Concepts Deep Dive</h1>
+  <p class="dek">The exact 10th Edition definitions and core concepts, the near-miss wordings the exam uses as traps, and a tricky drill.</p>
+  <span class="level">Tricky</span>
+  <div class="byline"><span><b>TOGAF Explained</b></span><span>About 8 min read</span><span>28 tricky questions</span><span>TOGAF Standard, 10th Edition</span></div>
+</header>
+<div class="layout">
+  <aside class="toc">
+    <details open><summary style="list-style:none"><h4>In this drill</h4></summary>
+    <ol><li><a href="#traps">How Concepts Questions Catch You Out</a></li><li><a href="#definitions">The Definitions to Know Word for Word</a></li><li><a href="#core">Core Concepts Behind the Definitions</a></li><li><a href="#services">Enterprise Architecture Services</a></li><li><a href="#abstraction">Architecture Abstraction</a></li><li><a href="#structure">The Documentation Set</a></li><li><a href="#summary">The takeaway</a></li><li><a href="#quiz">Tricky drill</a></li></ol></details>
+  </aside>
+  <article>
+<p>The Concepts section is <b>8 of the 40</b> Part 1 questions, and it is where most candidates lose easy marks. The questions rarely ask "what does X mean?" in plain terms. Instead they give you four definitions that <b>all sound right</b>, and only one uses the exact 10th Edition wording. This page lists that wording, the core concepts behind it, and the near-misses the exam uses as traps.</p>
+
+<h2 id="traps"><span class="num">01</span>How Concepts Questions Catch You Out</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Trap</th><th>What it looks like</th><th>How to beat it</th></tr>
+  <tr><td><b>Swapped definitions</b></td><td>The definition of an ABB offered as the definition of an artifact, or a requirement's definition offered for a principle</td><td>Learn the <b>key phrase</b> of each definition (below), not just the general idea</td></tr>
+  <tr><td><b>Older wording</b></td><td>A definition from TOGAF 9.x, or from the 2007 version of ISO 42010, offered next to the 10th Edition one</td><td>Know which wording is current</td></tr>
+  <tr><td><b>Reversed relationships</b></td><td>"SBBs guide ABBs"; "the Solutions Continuum guides the Architecture Continuum"</td><td>Check the <b>direction</b> of every relationship</td></tr>
+  <tr><td><b>Absolutes</b></td><td>"must", "always", "only", "fully conforms"</td><td>TOGAF is adaptable; absolutes are usually wrong</td></tr>
+  <tr><td><b>Unfamiliar core concepts</b></td><td>Enterprise Architecture Services, Architecture Abstraction, architecture styles</td><td>Learn the 10th Edition Core Concepts chapter (sections 3–5 below)</td></tr>
+</table>
+</div>
+
+<h2 id="definitions"><span class="num">02</span>The Definitions to Know Word for Word</h2>
+<p>The <b>bold phrase</b> is the part that separates the right answer from the near-miss.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Term</th><th>10th Edition wording (key phrase in bold)</th></tr>
+  <tr><td><b>Enterprise</b></td><td>The <b>highest level (typically) of description of an organization</b> and typically covers all missions and functions. An enterprise will often span multiple organizations.</td></tr>
+  <tr><td><b>Architecture</b> (ISO/IEC/IEEE 42010:2011)</td><td>The <b>fundamental concepts or properties of a system in its environment</b>, embodied in its elements, relationships, and in the principles of its design and evolution.</td></tr>
+  <tr><td><b>Architecture</b> (second TOGAF meaning)</td><td>The <b>structure of components, their inter-relationships</b>, and the principles and guidelines governing their design and evolution over time.</td></tr>
+  <tr><td><b>Enterprise Architecture</b></td><td>(1) The <b>process of translating business vision and strategy into effective enterprise change</b> by creating, communicating and improving the key principles and models that describe the enterprise's future state and enable its evolution. (2) A <b>set of abstractions and models</b> that simplify and communicate complex structures, processes, rules and constraints.</td></tr>
+  <tr><td><b>Architecture Framework</b></td><td>A <b>conceptual structure used to plan, develop, implement, govern, and sustain an architecture</b>.</td></tr>
+  <tr><td><b>Architecture Principle</b></td><td>A <b>qualitative statement of intent</b> that should be met by the architecture.</td></tr>
+  <tr><td><b>Requirement</b></td><td>A <b>statement of need</b> that must be met by a particular architecture or work package.</td></tr>
+  <tr><td><b>Gap</b></td><td>A <b>statement of difference between two states</b>.</td></tr>
+  <tr><td><b>Capability</b></td><td>An <b>ability</b> that an organization, person, or system possesses.</td></tr>
+  <tr><td><b>Stakeholder</b></td><td>An individual, team, organization, or class thereof, <b>having an interest in a system</b>.</td></tr>
+  <tr><td><b>View</b></td><td>A <b>representation of a system</b> from the perspective of a related set of concerns.</td></tr>
+  <tr><td><b>Viewpoint</b></td><td>A <b>specification of the conventions</b> for a particular kind of architecture view.</td></tr>
+  <tr><td><b>Deliverable</b></td><td>A work product that is <b>contractually specified</b> and in turn formally reviewed, agreed and signed off by the stakeholders.</td></tr>
+  <tr><td><b>Artifact</b></td><td>An <b>architectural work product that describes an aspect of the architecture</b>.</td></tr>
+  <tr><td><b>Building Block</b></td><td>A <b>(potentially re-usable) component</b> of business, IT or architectural capability that can be combined with other building blocks to deliver architectures and solutions.</td></tr>
+  <tr><td><b>Architecture Building Block (ABB)</b></td><td>A <b>constituent of the architecture model that describes a single aspect of the overall model</b>.</td></tr>
+  <tr><td><b>Solution Building Block (SBB)</b></td><td>A <b>candidate solution which conforms to the specification of an ABB</b>.</td></tr>
+  <tr><td><b>Target Architecture</b></td><td>The description of a <b>future state</b> of the architecture being developed for an organization.</td></tr>
+  <tr><td><b>Transition Architecture</b></td><td>A formal description of <b>one state of the architecture at an architecturally significant point in time</b>.</td></tr>
+  <tr><td><b>Architecture Landscape</b></td><td>The architectural representation of <b>assets in use, or planned</b>, by the enterprise at particular points in time.</td></tr>
+  <tr><td><b>Enterprise Continuum</b></td><td>A <b>categorization mechanism</b> useful for classifying architecture and solution artifacts, <b>both internal and external to the Architecture Repository</b>, as they evolve from generic Foundation Architectures to Organization-Specific Architectures.</td></tr>
+  <tr><td><b>Architecture Continuum</b></td><td>A part of the Enterprise Continuum: a repository of <b>architectural elements</b> with increasing detail and specialization.</td></tr>
+  <tr><td><b>Solutions Continuum</b></td><td>A part of the Enterprise Continuum: a repository of <b>solution implementation elements</b> with increasing specificity.</td></tr>
+  <tr><td><b>Foundation Architecture</b></td><td><b>Generic building blocks</b>, their inter-relationships with other building blocks, combined with the principles and guidelines that provide a foundation on which more specific architectures can be built.</td></tr>
+  <tr><td><b>Solution Architecture</b></td><td>A description of a <b>discrete and focused business operation or activity</b> and how IS/IT supports that operation.</td></tr>
+</table>
+</div>
+<h3>The four domains, as the 10th Edition defines them</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>Domain</th><th>Key phrase</th></tr>
+  <tr><td><b>Business</b></td><td>Holistic, multi-dimensional business views of <b>capabilities, end-to-end value delivery, information and organizational structure</b>, and their relationships with strategies, products, policies, initiatives and stakeholders</td></tr>
+  <tr><td><b>Data</b></td><td>The structure and interaction of the enterprise's <b>major types and sources of data</b>, logical and physical data assets, and data management resources</td></tr>
+  <tr><td><b>Application</b></td><td>The structure and interaction of the <b>applications as groups of capabilities</b> that provide key business functions and manage the data assets</td></tr>
+  <tr><td><b>Technology</b></td><td>The structure and interaction of the <b>technology services, and logical and physical technology components</b></td></tr>
+</table>
+</div>
+<div class="card tip trap">The Application definition mentions <b>capabilities</b> and <b>data assets</b>, so options describing it are easily mistaken for Business or Data. Look for "applications as groups of capabilities".</div>
+
+<h2 id="core"><span class="num">03</span>Core Concepts Behind the Definitions</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Concept</th><th>What the 10th Edition says</th></tr>
+  <tr><td><b>The TOGAF Standard</b></td><td>An architecture framework providing the methods and tools for the acceptance, production, use and maintenance of an EA. It is based on an <b>iterative process model</b> supported by best practices and a re-usable set of architecture assets.</td></tr>
+  <tr><td><b>ISO/IEC/IEEE 42010</b></td><td>TOGAF <b>embraces but does not strictly adhere to</b> its terminology.</td></tr>
+  <tr><td><b>The ADM</b></td><td>"A tested and repeatable process for developing architectures". View its diagram less as a process model and more as <b>"a reference model defining what has to be done"</b>. It does <b>not mandate a waterfall</b> or a fixed order of phases.</td></tr>
+  <tr><td><b>Deliverables, artifacts, building blocks</b></td><td>The three categories the Content Framework uses for work products. Example: an Architecture Definition Document is a <b>deliverable</b>; a process flow diagram is an <b>artifact</b>; the target call-handling process it describes is a <b>building block</b>. Artifacts are views of building blocks.</td></tr>
+  <tr><td><b>Architecture Principles</b></td><td>Form a <b>hierarchy</b> starting with Enterprise Principles. Subsidiary principles must stay within those bounds and elaborate on the principles they inherit. Each principle should link back to business objectives and key architecture drivers.</td></tr>
+  <tr><td><b>Interoperability</b></td><td>"The ability to share information and services." Defining the degree of sharing is a useful architectural requirement, considered throughout the ADM.</td></tr>
+  <tr><td><b>Enterprise Continuum</b></td><td>Sets the broader context: how generic solutions can be leveraged and specialized for an organization. It has two complementary concepts, the <b>Architecture Continuum</b> and the <b>Solutions Continuum</b>.</td></tr>
+  <tr><td><b>Architecture Repository</b></td><td>Stores the different classes of architectural output, created by the ADM, at different levels of abstraction. It is one part of the wider <b>Enterprise Repository</b>.</td></tr>
+  <tr><td><b>Content Framework</b></td><td>"<b>Selecting a Content Framework is essential even though the choice of Content Framework is less important.</b>" Alternatives include Zachman, DoDAF and NAF. The TOGAF Content Framework is structured in line with the ADM phases.</td></tr>
+  <tr><td><b>Enterprise Metamodel</b></td><td>Defines the <b>types of entity</b> that appear in the models describing the enterprise, and the relationships between them. Example: "Role" is an entity type; Teller, Pilot and Manager are instances. A Foundation-level Core Enterprise Metamodel is in the TOGAF Library.</td></tr>
+  <tr><td><b>EA Capability as an operational entity</b></td><td>Unless set up purely to support change programs, an EA practice must sit on <b>a firm operational footing</b> and be <b>treated like a business</b>, with well-defined governance at its centre.</td></tr>
+  <tr><td><b>Other frameworks</b></td><td>TOGAF can be used on its own, or its deliverables replaced or extended by another framework's. Tailoring may integrate it with ITIL, CMMI, COBIT, PRINCE2, PMBOK and MSP, or the IT4IT Reference Architecture.</td></tr>
+  <tr><td><b>Architecture styles</b></td><td>Two steps: <b>identify the style's distinctive features</b>, then <b>determine how to address them</b>. This should <b>not</b> call for significant changes to the framework; adjust the <b>models, viewpoints and tools</b> instead. A dominant style may mean revisiting the Preliminary Phase.</td></tr>
+  <tr><td><b>Views and viewpoints</b></td><td>Present parts of a complex architecture in a form each stakeholder understands, addressing their concerns.</td></tr>
+  <tr><td><b>Enterprise agility</b></td><td>Broader than agile software development. TOGAF supports it through <b>partitions</b> (dividing work into several architecture initiatives) and <b>levels</b> (granularity and detail), and through iteration.</td></tr>
+  <tr><td><b>Risk management</b></td><td>Risks are identified, classified and mitigated before a transformation starts, then tracked throughout. Qualitative techniques are in ADM Techniques; a <b>quantitative</b> approach is in the <b>Open FAIR</b> Body of Knowledge.</td></tr>
+</table>
+</div>
+
+<h2 id="services"><span class="num">04</span>Enterprise Architecture Services</h2>
+<p>The 10th Edition notes that ADM activities are often provided through a <b>service delivery model</b>, and names six services:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Service</th><th>Consumers</th><th>Provided by</th><th>Desired result</th></tr>
+  <tr><td><b>Enterprise Support</b></td><td>C-level management</td><td>Enterprise analysts using EA as a tool</td><td>Answers to questions, assessment reports, recommendations → better enterprise decisions, lower risk</td></tr>
+  <tr><td><b>Design Support</b></td><td><b>Program</b>-level decision-makers</td><td>EA builder/modeler</td><td>MVAs (with standards, compliance criteria and roadmaps) for programs; compliance guidance and reports → successful programs and projects</td></tr>
+  <tr><td><b>Development Support</b></td><td><b>Project</b>-level decision-makers</td><td>EA builder/modeler</td><td>MVAs for projects/products; compliance guidance and reports → better product decisions, successful products</td></tr>
+  <tr><td><b>Requirements Elicitation and Understanding</b></td><td>Product managers</td><td>EA with a requirements specialty</td><td>Stakeholder concerns, requirements, assessments → an outside-in view of requirements and value</td></tr>
+  <tr><td><b>Architecture Planning</b></td><td>Architecture team leaders</td><td>Experienced Enterprise Architect</td><td>Architecture project plans → a resourced architecture team</td></tr>
+  <tr><td><b>EA Practice Development Support</b></td><td>Architecture organization decision-makers</td><td>EA practice experts</td><td>EA Capability assessments and improvement recommendations → a highly skilled EA practice</td></tr>
+</table>
+</div>
+<div class="card tip trap"><b>Design</b> Support serves <b>program</b>-level decision-makers; <b>Development</b> Support serves <b>project</b>-level ones. Both are provided by the builder/modeler, which makes them easy to swap.</div>
+
+<h2 id="abstraction"><span class="num">05</span>Architecture Abstraction</h2>
+<p>Abstraction divides a problem area into smaller areas that are easier to model and solve. The four levels cut across all four domains:</p>
+<div class="chain">
+  <div class="box"><b>Contextual: why</b><small>the enterprise environment, scope and motivation (goals, drivers, objectives)</small></div>
+  <span class="arrow">↓</span>
+  <div class="box"><b>Conceptual: what</b><small>requirements decomposed into what is needed, not how; service or behavior abstraction</small></div>
+  <span class="arrow">↓</span>
+  <div class="box"><b>Logical: how</b><small>the kinds of components needed to deliver the services, implementation-independent</small></div>
+  <span class="arrow">↓</span>
+  <div class="box"><b>Physical: with what</b><small>the physical components that realize the logical ones</small></div>
+</div>
+<div class="card tip">The standard notes that this "why, what, how, with what" has <b>no connection</b> to the same words in the Zachman Framework, a deliberate trap for anyone who knows Zachman.</div>
+
+<h2 id="structure"><span class="num">06</span>The Documentation Set</h2>
+<ul>
+  <li><b>Fundamental Content</b>, six documents: Introduction and Core Concepts · Architecture Development Method · ADM Techniques · Applying the ADM · Architecture Content · Enterprise Architecture Capability and Governance.</li>
+  <li><b>Series Guides</b>: best-practice guidance on specific topics, concerns and use cases, expected to grow over time. The TRM, III-RM, maturity models, skills framework and business scenarios are Series Guide material, <b>not</b> Fundamental Content.</li>
+  <li><b>The TOGAF Library</b>: additional resources such as emerging ideas, guidelines, templates and patterns, usable as-is or as a starting point.</li>
+</ul>
+
+<h2 id="summary">The takeaway</h2>
+<div class="card">
+  <ul>
+    <li>Learn the <b>key phrase</b> of each definition: ABB "describes a single aspect", SBB "candidate solution which conforms", artifact "describes an aspect", deliverable "contractually specified".</li>
+    <li>Framework = "conceptual structure used to plan, develop, implement, govern, and sustain"; TOGAF <b>embraces but does not strictly adhere to</b> 42010.</li>
+    <li>The ADM is a <b>reference model</b> of what has to be done, not a mandatory waterfall.</li>
+    <li>Know the <b>six EA services</b> and the <b>four abstraction levels</b>: Contextual (why), Conceptual (what), Logical (how), Physical (with what).</li>
+    <li>Content framework: selecting one is <b>essential</b>, which one is <b>less important</b>. Styles: adjust models, viewpoints and tools, not the framework.</li>
+  </ul>
+</div>
+
+    <section class="quiz-head" id="quiz">
+      <div class="kicker">Tricky drill</div>
+      <h2>Concepts Deep Dive: drill</h2>
+      <p>28 questions in 35 minutes, deliberately harder than the real exam: near-miss wording, "which is NOT", statement combinations and look-alike options. Submit to see your score by topic and the reasoning for every option.</p>
+    </section>
+    <div class="controls sticky">
+      <button id="startBtn">Start 35-min timer</button>
+      <span id="answered"></span>
+      <span id="timer">35:00</span>
+    </div>
+    <div id="questions"></div>
+    <div class="controls">
+      <button id="submitBtn">Submit &amp; show reasoning</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <span id="score"></span>
+    </div>
+    <div id="breakdown" hidden></div>
+    <nav class="pager"><a class="next" href="TOGAF_Revision_ADM_Reference.html"><small>Revision →</small><span>ADM Phase-by-Phase Reference</span></a></nav>
+  </article>
+</div>
+<script>if (window.innerWidth < 980) document.querySelector(".toc details").removeAttribute("open");</script>
+<script>
+window.QUIZ_MINUTES = 35;
+const QUESTIONS = [
+  { t: "Definitions", q: "Which is the TOGAF 10th Edition definition of a Solution Building Block?",
+    o: ["A candidate solution which conforms to the specification of an Architecture Building Block","A product-specific description of required capability that directs and guides the development of Architecture Building Blocks","A constituent of the architecture model that describes a single aspect of the overall model","A (potentially re-usable) component of business, IT, or architectural capability that can be combined with other building blocks"],
+    a: 0,
+    r: "An SBB is <b>\"a candidate solution which conforms to the specification of an ABB\"</b>. \"A constituent of the architecture model that describes a single aspect\" is the <b>ABB</b> definition. \"A (potentially re-usable) component...\" defines a <b>building block</b> in general. The last option reverses the relationship: ABBs guide SBBs, never the other way round." },
+  { t: "Definitions", q: "\"A constituent of the architecture model that describes a single aspect of the overall model.\" Which term does TOGAF define this way?",
+    o: ["View","Artifact","Architecture Building Block","Viewpoint"],
+    a: 2,
+    r: "This is the <b>Architecture Building Block</b>. The trap is <b>artifact</b>, defined as \"an architectural work product that describes <i>an aspect of the architecture</i>\": similar words, different term. A view is a representation of a system from the perspective of related concerns; a viewpoint is a specification of the conventions for a kind of view." },
+  { t: "Definitions", q: "Which term does TOGAF define as \"an architectural work product that describes an aspect of the architecture\"?",
+    o: ["Artifact","Architecture Building Block","Building block","Deliverable"],
+    a: 0,
+    r: "That is an <b>artifact</b>. A deliverable is \"contractually specified\" and formally signed off. A building block is a (potentially re-usable) component of capability. An ABB \"describes a single aspect of the overall <i>model</i>\"; it is a constituent of the model, not a work product." },
+  { t: "Definitions", q: "Which is the TOGAF 10th Edition definition of an architecture framework?",
+    o: ["A qualitative statement of intent that should be met by the architecture","The structure of components, their inter-relationships, and the principles and guidelines governing their design and evolution over time","A conceptual structure used to plan, develop, implement, govern, and sustain an architecture","A categorization mechanism for classifying architecture and solution artifacts"],
+    a: 2,
+    r: "An architecture framework is <b>\"a conceptual structure used to plan, develop, implement, govern, and sustain an architecture\"</b>. The first option is TOGAF's second meaning of <b>architecture</b>. The second defines an <b>Architecture Principle</b>. The third describes the <b>Enterprise Continuum</b>." },
+  { t: "Definitions", q: "Which pairing of term and definition is correct?",
+    o: ["Concern: a specification of the conventions for a particular kind of architecture view","Gap: a statement of difference between two states","Architecture Principle: a statement of need that must be met by a particular architecture or work package","Requirement: a qualitative statement of intent that should be met by the architecture"],
+    a: 1,
+    r: "Only the <b>gap</b> pairing is right. The principle and requirement definitions are <b>swapped</b>: a principle is \"a qualitative statement of intent\"; a requirement is \"a statement of need that must be met by a particular architecture or work package\". \"A specification of the conventions for a particular kind of architecture view\" defines a <b>viewpoint</b>, not a concern." },
+  { t: "Definitions", q: "TOGAF gives a second meaning of \"architecture\", alongside the ISO/IEC/IEEE 42010 definition. Which is it?",
+    o: ["A formal description of a system, or a detailed plan of the system at component level, to guide its implementation","The fundamental concepts or properties of a system in its environment, embodied in its elements, relationships, and in the principles of its design and evolution","A conceptual structure used to plan, develop, implement, govern, and sustain an architecture","The structure of components, their inter-relationships, and the principles and guidelines governing their design and evolution over time"],
+    a: 3,
+    r: "TOGAF's own second meaning is <b>\"the structure of components, their inter-relationships, and the principles and guidelines governing their design and evolution over time\"</b>. The \"fundamental concepts or properties\" wording is the <b>first</b> meaning, from 42010:2011. \"A formal description... or a detailed plan\" is the <b>old</b> wording used in TOGAF 9.0, from 42010:2007. The \"conceptual structure\" wording defines an architecture framework." },
+  { t: "Definitions", q: "Which statement about the Enterprise Continuum is correct?",
+    o: ["It is a categorization mechanism for classifying architecture and solution artifacts, both internal and external to the Architecture Repository","It is the sequence of ADM phases from the Preliminary Phase to Phase H","It is the repository in which all architecture outputs are stored","It classifies only the artifacts held inside the organization's own Architecture Repository"],
+    a: 0,
+    r: "The Enterprise Continuum is a <b>categorization mechanism</b>, and it covers artifacts <b>both internal and external</b> to the Architecture Repository. Storing outputs is the job of the <b>Architecture Repository</b>. Restricting it to internal artifacts contradicts the definition. The ADM phases have nothing to do with it." },
+  { t: "Definitions", q: "Which statement about the Architecture Continuum and the Solutions Continuum is NOT correct?",
+    o: ["Both are parts of the Enterprise Continuum","The Solutions Continuum guides and directs the development of the Architecture Continuum","The Architecture Continuum holds architectural elements with increasing detail and specialization","The Solutions Continuum holds solution implementation elements"],
+    a: 1,
+    r: "The relationship runs the other way: the <b>Architecture Continuum guides</b> the Solutions Continuum. The other three statements match the 10th Edition glossary." },
+  { t: "Definitions", q: "Which 10th Edition domain definition refers to \"groups of capabilities that provide key business functions and manage the data assets\"?",
+    o: ["Technology Architecture","Business Architecture","Data Architecture","Application Architecture"],
+    a: 3,
+    r: "This is <b>Application Architecture</b>: \"the structure and interaction of the applications as groups of capabilities that provide key business functions and manage the data assets\". The words \"capabilities\" and \"data assets\" are there to tempt you towards Business or Data. Business Architecture covers capabilities, end-to-end value delivery, information and organizational structure; Technology covers technology services and components." },
+  { t: "Definitions", q: "Which statement best describes TOGAF's relationship with ISO/IEC/IEEE 42010:2011?",
+    o: ["It embraces but does not strictly adhere to its terminology","It fully conforms to it and uses only its terminology","It does not refer to it at all","It replaces it as the international standard for architecture description"],
+    a: 0,
+    r: "The standard says TOGAF <b>\"embraces but does not strictly adhere to\"</b> ISO/IEC/IEEE 42010:2011 terminology, balancing standards-based terms with ones familiar to TOGAF readers. It takes its first definition of architecture from 42010, so \"does not refer to it\" is wrong, and it neither fully conforms to nor replaces it." },
+  { t: "Definitions", q: "The 10th Edition glossary gives Enterprise Architecture two definitions. Which pair is correct?",
+    o: ["A method for developing architectures; a repository for storing them","A categorization of architecture artifacts; a model of the ADM phases","The IT department's technology roadmap; the set of standards it enforces","The process of translating business vision and strategy into effective enterprise change; a set of abstractions and models that simplify and communicate complex structures, processes, rules and constraints"],
+    a: 3,
+    r: "EA is both <b>a process</b> (translating business vision and strategy into effective enterprise change) and <b>a set of abstractions and models</b>. The other pairs describe IT-only views, the ADM and repository, or the Enterprise Continuum." },
+  { t: "Core concepts", q: "How does the 10th Edition suggest the ADM diagram should be viewed?",
+    o: ["As a strict process model whose phases must be completed in sequence","As a reference model defining what has to be done to deliver architected solutions","As a project plan template with fixed durations for each phase","As a maturity model for the architecture practice"],
+    a: 1,
+    r: "The standard recommends viewing the ADM graphic less as a process model and more as <b>\"a reference model defining what has to be done\"</b>. It does not mandate a fixed order, a waterfall or durations, and it is not a maturity model." },
+  { t: "Core concepts", q: "Which statements about the ADM are correct?<br>1. It mandates that phases be performed in one specific order.<br>2. It does not mandate a waterfall method.<br>3. Several phases may be carried out concurrently.<br>4. It must be applied as published, without adaptation.",
+    o: ["1 and 3","1 and 4","2 and 4","2 and 3"],
+    a: 3,
+    r: "Statements <b>2 and 3</b> are correct: the ADM does not mandate a waterfall or a specific order, and phases can run concurrently (for example Business, Information Systems and Technology together). Statements 1 and 4 contradict the standard, which expects the ADM to be adapted." },
+  { t: "Core concepts", q: "Which statement about content frameworks does the 10th Edition make?",
+    o: ["Choosing the content framework is the most important decision in an architecture project","Selecting a content framework is essential, even though the choice of content framework is less important","A content framework is optional and rarely useful","The TOGAF Content Framework must always be used; other content frameworks are not permitted"],
+    a: 1,
+    r: "The standard says <b>\"selecting a Content Framework is essential even though the choice of Content Framework is less important\"</b>. It names alternatives such as Zachman, DoDAF and NAF, so TOGAF's own framework is not mandatory." },
+  { t: "Core concepts", q: "What does the Enterprise Metamodel define?",
+    o: ["The standards that all projects must comply with","The sequence of steps in each ADM phase","The types of entity that appear in the models describing the enterprise, and the relationships between them","The organization chart of the architecture team"],
+    a: 2,
+    r: "The Enterprise Metamodel defines <b>entity types and their relationships</b>. For example, \"Role\" is an entity type, and Teller, Pilot and Manager are instances of it. Standards live in the Standards Library, and ADM steps are in the ADM document." },
+  { t: "Core concepts", q: "According to the 10th Edition, how should an Enterprise Architecture practice that is not set up purely to support change programs be run?",
+    o: ["On a firm operational footing, treated like a business","As a temporary project team disbanded after each ADM cycle","Outside the governance framework, so that it can stay agile","As a sub-team of the project management office"],
+    a: 0,
+    r: "The standard says such a practice must sit on <b>\"a firm operational footing\"</b> and <b>\"should be treated like a business\"</b>, with well-defined governance at its centre. A temporary team or one outside governance contradicts this." },
+  { t: "Core concepts", q: "Which statement about using TOGAF with other frameworks is NOT correct?",
+    o: ["Tailoring may integrate TOGAF with frameworks such as ITIL, COBIT, PRINCE2 or the IT4IT Reference Architecture","Its deliverables can be replaced or extended by a more specific set from another framework","TOGAF can be used on its own","TOGAF must replace any other framework already in use in the enterprise"],
+    a: 3,
+    r: "TOGAF is generic and designed to <b>work with</b> other frameworks, not replace them. The other three statements reflect the standard's guidance." },
+  { t: "Core concepts", q: "When TOGAF is adapted to a particular architecture style, which statements reflect the 10th Edition?<br>1. Identify the style's distinctive features.<br>2. Determine how to address those features.<br>3. Expect significant changes to the TOGAF framework itself.<br>4. Adjust the models, viewpoints and tools used.",
+    o: ["1 and 3 only","3 and 4 only","1, 2 and 4","1, 2 and 3"],
+    a: 2,
+    r: "Adapting to a style takes two steps, <b>identify the distinctive features</b> and <b>determine how to address them</b>, and should be done by <b>adjusting models, viewpoints and tools</b>. The standard says it <b>should not</b> call for significant changes to the framework, so statement 3 is false." },
+  { t: "Core concepts", q: "Which two mechanisms does TOGAF use to help Enterprise Architecture respond to change in a timely manner, in support of enterprise agility?",
+    o: ["Partitions and levels","Sprints and backlogs","Catalogs and matrices","Contracts and dispensations"],
+    a: 0,
+    r: "TOGAF uses <b>partitions</b> (dividing work into several architecture initiatives) and <b>levels</b> (granularity and detail), supported by iteration. Sprints and backlogs belong to agile software methods, which the standard says are narrower than enterprise agility." },
+  { t: "Core concepts", q: "Where does the 10th Edition point for a quantitative approach to risk management?",
+    o: ["The Risk Management chapter of ADM Techniques","The Open FAIR Body of Knowledge","The Business Transformation Readiness Assessment","ISO 9001"],
+    a: 1,
+    r: "ADM Techniques covers <b>qualitative</b> risk techniques; for a <b>quantitative</b> approach the standard points to the <b>Open FAIR</b> Body of Knowledge." },
+  { t: "EA services & abstraction", q: "Which Enterprise Architecture Service has C-level management as its consumers, and delivers answers to questions, assessment reports and recommendations?",
+    o: ["Enterprise Support Services","Development Support Services","Architecture Planning Services","Design Support Services"],
+    a: 0,
+    r: "<b>Enterprise Support Services</b> serve C-level management, with the aim of better enterprise decisions and lower risk. Design Support serves program-level decision-makers, Development Support serves project-level ones, and Architecture Planning serves architecture team leaders." },
+  { t: "EA services & abstraction", q: "Program-level decision-makers are the consumers of which Enterprise Architecture Service?",
+    o: ["Requirements Elicitation and Understanding Services","Enterprise Architecture Practice Development Support Services","Development Support Services","Design Support Services"],
+    a: 3,
+    r: "<b>Design Support</b> serves <b>program</b>-level decision-makers. The near-miss is Development Support, which serves <b>project</b>-level decision-makers. Requirements Elicitation serves product managers, and Practice Development serves architecture organization decision-makers." },
+  { t: "EA services & abstraction", q: "Which of the following is NOT one of the six Enterprise Architecture Services in the 10th Edition?",
+    o: ["Development Support Services","Requirements Elicitation and Understanding Services","Compliance Enforcement Services","Architecture Planning Services"],
+    a: 2,
+    r: "There is no \"Compliance Enforcement\" service. The six are Enterprise Support, Design Support, Development Support, Requirements Elicitation and Understanding, Architecture Planning, and EA Practice Development Support. Compliance guidance and reports are outputs of Design and Development Support." },
+  { t: "EA services & abstraction", q: "In TOGAF's Architecture Abstraction, which level identifies the kinds of components needed to deliver the services, in an implementation-independent way?",
+    o: ["Physical","Conceptual","Contextual","Logical"],
+    a: 3,
+    r: "The <b>Logical</b> level (\"how\") identifies the kinds of components, independent of implementation. Contextual covers why, Conceptual covers what (services and behavior), and Physical covers with what (the real components)." },
+  { t: "EA services & abstraction", q: "What is the correct order of TOGAF's architecture abstraction levels, from most abstract to most concrete?",
+    o: ["Logical, Conceptual, Contextual, Physical","Conceptual, Contextual, Logical, Physical","Contextual, Conceptual, Logical, Physical","Contextual, Logical, Conceptual, Physical"],
+    a: 2,
+    r: "The order is <b>Contextual (why) → Conceptual (what) → Logical (how) → Physical (with what)</b>. The trap is swapping Contextual and Conceptual, which sound alike." },
+  { t: "EA services & abstraction", q: "Which statement about TOGAF's \"why, what, how, with what\" abstraction levels is correct?",
+    o: ["They have no connection to the use of the same words in the Zachman Framework","They apply only to the Technology Architecture","They replace the four architecture domains","They are taken directly from the Zachman Framework and mean the same thing"],
+    a: 0,
+    r: "The standard explicitly says the words have <b>no connection</b> to their use in the Zachman Framework. The levels cut <b>across</b> all four domains rather than replacing them or applying to one." },
+  { t: "Documentation & frameworks", q: "Which of the following is NOT one of the six documents of the TOGAF Fundamental Content?",
+    o: ["Applying the ADM","The TOGAF Technical Reference Model","Architecture Content","ADM Techniques"],
+    a: 1,
+    r: "The <b>TRM</b> is published as a <b>Series Guide</b>. The six Fundamental Content documents are Introduction and Core Concepts, the ADM, ADM Techniques, Applying the ADM, Architecture Content, and EA Capability and Governance." },
+  { t: "Documentation & frameworks", q: "Which statement about Architecture Principles is correct?",
+    o: ["Principles form a hierarchy: subsidiary principles must stay within the bounds of the principles above them and elaborate on those they inherit","Architecture principles override enterprise principles when they conflict","Principles are detailed design rules that change with each project","Each project defines its own principles independently"],
+    a: 0,
+    r: "Principles form a <b>hierarchy</b> starting with Enterprise Principles. Subsidiary principles stay <b>within those bounds</b> and elaborate on them, and each should link back to business objectives. Principles are intended to be enduring and seldom amended." }
+];
+// Shared quiz engine. Expects a global QUESTIONS array:
+// { q: stem HTML, o: [option HTML...], a: index of correct option, r: reasoning HTML, t: optional topic,
+//   s: optional scenario HTML shown above the stem, p: optional points per option (Part 2 gradient scoring, e.g. [3,5,0,1]) }
+// Optional globals: QUIZ_MINUTES (default 20). If questions carry a topic (t),
+// a per-topic score breakdown is shown after grading.
+(function () {
+  const MINUTES = window.QUIZ_MINUTES || 20;
+  const container = document.getElementById("questions");
+  const letters = "ABCDEF";
+  const lettered = item => item.o.length > 2;
+
+  QUESTIONS.forEach((item, i) => {
+    const div = document.createElement("div");
+    div.className = "q"; div.id = "q" + i;
+    let html = `<div class="qn">${item.s ? "Scenario" : "Question"} ${i + 1} of ${QUESTIONS.length}</div>`;
+    if (item.s) html += `<div class="scenario">${item.s}</div>`;
+    html += `<p class="stem">${item.q}</p>`;
+    item.o.forEach((opt, j) => {
+      const lt = lettered(item) ? letters[j] : (j === 0 ? "T" : "F");
+      html += `<label><input type="radio" name="q${i}" value="${j}"><span class="lt">${lt}</span><span>${opt}</span><span class="pts"></span></label>`;
+    });
+    const best = item.p ? item.p.indexOf(5) : item.a;
+    const ans = lettered(item) ? `${letters[best]}. ${item.o[best]}` : item.o[best];
+    html += `<div class="reason"><span class="verdict"></span>${item.p ? "Best answer" : "Correct answer"}: <b>${ans}</b><br>${item.r}</div>`;
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+
+  const answeredEl = document.getElementById("answered");
+  function countAnswered() {
+    if (answeredEl) answeredEl.textContent = `${document.querySelectorAll(".q input:checked").length} / ${QUESTIONS.length} answered`;
+  }
+  container.addEventListener("change", countAnswered);
+  countAnswered();
+
+  let seconds = MINUTES * 60, timerId = null;
+  const timerEl = document.getElementById("timer");
+  const startBtn = document.getElementById("startBtn");
+  function renderTime() {
+    const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const s = String(seconds % 60).padStart(2, "0");
+    timerEl.textContent = `${m}:${s}`;
+    timerEl.classList.toggle("low", seconds <= 120);
+  }
+  function stop() { if (timerId) { clearInterval(timerId); timerId = null; } startBtn.textContent = `Start ${MINUTES}-min timer`; }
+  startBtn.onclick = () => {
+    if (timerId) return;
+    startBtn.textContent = "Timer running…";
+    timerId = setInterval(() => {
+      seconds--; renderTime();
+      if (seconds <= 0) { stop(); timerEl.textContent = "Time's up"; grade(); }
+    }, 1000);
+  };
+
+  function grade() {
+    stop();
+    let score = 0, max = 0;
+    const NAMES = { 5: "Best answer", 3: "Second-best answer", 1: "Third-best answer", 0: "Distractor" };
+    QUESTIONS.forEach((item, i) => {
+      const div = document.getElementById("q" + i);
+      const chosen = div.querySelector("input:checked");
+      const labels = div.querySelectorAll("label");
+      labels.forEach(l => l.classList.remove("is-answer", "is-wrong", "is-partial"));
+      const verdict = div.querySelector(".verdict");
+      div.classList.remove("correct", "wrong", "partial");
+      if (item.p) {
+        const best = item.p.indexOf(5);
+        labels.forEach((l, j) => { l.querySelector(".pts").textContent = `${item.p[j]} pt${item.p[j] === 1 ? "" : "s"}`; });
+        labels[best].classList.add("is-answer");
+        const pts = chosen ? item.p[Number(chosen.value)] : 0;
+        score += pts; max += 5; item._pts = pts;
+        if (chosen && pts < 5) labels[Number(chosen.value)].classList.add(pts > 0 ? "is-partial" : "is-wrong");
+        div.classList.add(pts === 5 ? "correct" : pts > 0 ? "partial" : "wrong");
+        verdict.textContent = chosen ? `${NAMES[pts]} · ${pts} of 5 points` : "Not answered · 0 of 5 points";
+        div.classList.add("show");
+        return;
+      }
+      max += 1;
+      labels[item.a].classList.add("is-answer");
+      if (chosen && Number(chosen.value) === item.a) {
+        score++; div.classList.add("correct"); verdict.textContent = "Correct";
+      } else {
+        div.classList.add("wrong");
+        if (chosen) labels[Number(chosen.value)].classList.add("is-wrong");
+        verdict.textContent = chosen ? "Not quite" : "Not answered";
+      }
+      div.classList.add("show");
+    });
+    const pct = Math.round(score / max * 100);
+    const el = document.getElementById("score");
+    const unit = QUESTIONS.some(q => q.p) ? " points" : "";
+    el.textContent = `You scored ${score} / ${max}${unit} (${pct}%) — ${pct >= 60 ? "Pass" : "Below the 60% pass mark"}`;
+    const bd = document.getElementById("breakdown");
+    if (bd && QUESTIONS.some(q => q.t)) {
+      const topics = {};
+      QUESTIONS.forEach((item, i) => {
+        const t = item.t || "Other"; topics[t] = topics[t] || [0, 0];
+        if (item.p) { topics[t][0] += item._pts || 0; topics[t][1] += 5; return; }
+        topics[t][1]++;
+        if (document.getElementById("q" + i).classList.contains("correct")) topics[t][0]++;
+      });
+      let rows = "";
+      const order = window.TOPIC_ORDER || [];
+      const rank = t => (order.indexOf(t) + 1) || 999;
+      Object.entries(topics).sort((x, y) => rank(x[0]) - rank(y[0])).forEach(([t, [c, n]]) => {
+        const p = Math.round(c / n * 100);
+        rows += `<tr><td>${t}</td><td>${c} / ${n}</td><td><span class="bar"><i style="width:${p}%"></i></span></td><td class="${p >= 60 ? "ok" : "weak"}">${p >= 60 ? "OK" : "Revise"}</td></tr>`;
+      });
+      bd.innerHTML = `<h3>Your score by topic</h3><div class="table-wrap"><table><tr><th>Topic</th><th>Score</th><th></th><th></th></tr>${rows}</table></div>`;
+      bd.hidden = false;
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  document.getElementById("submitBtn").onclick = grade;
+  document.getElementById("resetBtn").onclick = () => {
+    stop(); seconds = MINUTES * 60; renderTime();
+    document.querySelectorAll(".q input[type=radio]").forEach(r => r.checked = false);
+    document.querySelectorAll(".q").forEach(d => {
+      d.classList.remove("show", "correct", "wrong", "partial");
+      d.querySelectorAll("label").forEach(l => l.classList.remove("is-answer", "is-wrong", "is-partial"));
+      d.querySelectorAll(".pts").forEach(x => x.textContent = "");
+    });
+    document.getElementById("score").textContent = "";
+    const bd = document.getElementById("breakdown"); if (bd) { bd.hidden = true; bd.innerHTML = ""; }
+    countAnswered();
+    document.getElementById("quiz").scrollIntoView({ behavior: "smooth" });
+  };
+})();
+
+</script>
+<footer class="site"><div class="in"><i class="fa fa-heart" style="font-size:24px;color:red">&hearts;</i> Created by Vinay Somashekara | Unofficial study material for the TOGAF Standard, 10th Edition. TOGAF is a registered trademark of The Open Group.</div></footer>
+</body>
+</html>

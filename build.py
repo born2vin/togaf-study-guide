@@ -78,12 +78,29 @@ DAY_MINUTES = {23: 45, 24: 45, 25: 90}   # index section the mock exams appear i
 
 EXAMS = [
     # (number, level label, title, file, dek)
-    (1, "Level 1 · Warm-up", "Part 1 Mock Exam 1: Warm-up", "TOGAF_Part1_Mock_Exam_1_Warmup.html",
-     "40 direct questions on the core definitions and facts. Build confidence and find the gaps before the harder papers."),
-    (2, "Level 2 · Exam standard", "Part 1 Mock Exam 2: Exam Standard", "TOGAF_Part1_Mock_Exam_2_Standard.html",
-     "40 questions pitched at the real Foundation exam, with the same close distractors and topic mix."),
-    (3, "Level 3 · Challenging", "Part 1 Mock Exam 3: Challenging", "TOGAF_Part1_Mock_Exam_3_Challenging.html",
-     "40 harder questions: \"which is NOT\", near-identical options and applied scenarios. Pass this and you are ready."),
+    # Every paper follows the section split on the real Part 1 score report:
+    # Concepts 8 · ADM 14 · ADM Techniques 6 · Applying the ADM 4 · Governance 3 · Architecture Content 5
+    (1, "Level 1 · Exam standard", "Part 1 Mock Exam 1: Exam Standard", "TOGAF_Part1_Mock_Exam_1_Standard.html",
+     "40 questions at real exam difficulty, weighted exactly like the real paper. Expect close distractors from the first question."),
+    (2, "Level 2 · Tricky", "Part 1 Mock Exam 2: Tricky", "TOGAF_Part1_Mock_Exam_2_Tricky.html",
+     "40 deliberately tricky questions: near-miss wording, \"which is NOT\", true/false statement combinations and phase confusions."),
+    (3, "Level 3 · Hardest", "Part 1 Mock Exam 3: Hardest", "TOGAF_Part1_Mock_Exam_3_Hardest.html",
+     "40 questions harder than the real exam, built around the traps that cost marks. Score 70% here and you have a real margin."),
+]
+
+# Earlier file names of the mock exams, kept as redirects so old links still work
+OLD_EXAM_FILES = {"TOGAF_Part1_Mock_Exam_1_Warmup.html": 0, "TOGAF_Part1_Mock_Exam_2_Standard.html": 1,
+                  "TOGAF_Part1_Mock_Exam_3_Challenging.html": 2}
+
+# Revision drills targeting the sections where Part 1 takes most of its marks
+REVISION = [
+    # (key, title, file, dek, minutes, exam weight)
+    ("concepts", "Concepts Deep Dive", "TOGAF_Revision_Concepts.html",
+     "The exact 10th Edition definitions and core concepts, the near-miss wordings the exam uses as traps, and a tricky drill.",
+     35, "Concepts: 8 of 40 exam questions"),
+    ("adm", "ADM Phase-by-Phase Reference", "TOGAF_Revision_ADM_Reference.html",
+     "The objectives, steps and outputs of every ADM phase side by side, the details that are easy to mix up, and a tricky drill.",
+     40, "Introduction to the ADM: 14 of 40 exam questions"),
 ]
 
 CSS = (ROOT / "template/style.css").read_text()
@@ -269,6 +286,71 @@ def build_exam(i):
 <script>if (window.innerWidth < 980) document.querySelector(".toc details").removeAttribute("open");</script>
 <script>
 window.QUIZ_MINUTES = 60;
+window.TOPIC_ORDER = ["Concepts", "Introduction to the ADM", "Introduction to ADM Techniques", "Introduction to Applying the ADM", "Introduction to Architecture Governance", "Architecture Content"];
+const QUESTIONS = {questions};
+{QUIZ_JS}
+</script>"""
+    (ROOT / file).write_text(shell(f"{title} · {SITE}", page))
+    return file
+
+def build_revision(i):
+    key, title, file, dek, mins, weight = REVISION[i]
+    body = (ROOT / f"content/rev_{key}.html").read_text()
+    questions = (ROOT / f"content/rev_{key}.questions.js").read_text().strip().rstrip(";")
+    nq = len(re.findall(r"\bq:\s*\"", questions))
+    body, toc = number_sections(body)
+    toc.append(("quiz", "Tricky drill"))
+    words = len(re.sub("<.*?>", " ", body).split())
+    read = max(3, round(words / 230))
+    toc_items = "".join(f'<li><a href="#{h}">{html.escape(t)}</a></li>' for h, t in toc)
+    prev_link = next_link = ""
+    if i > 0:
+        p = REVISION[i - 1]
+        prev_link = f'<a class="prev" href="{p[2]}"><small>← Revision</small><span>{html.escape(p[1])}</span></a>'
+    if i < len(REVISION) - 1:
+        x = REVISION[i + 1]
+        next_link = f'<a class="next" href="{x[2]}"><small>Revision →</small><span>{html.escape(x[1])}</span></a>'
+    else:
+        e = EXAMS[0]
+        next_link = f'<a class="next" href="{e[3]}"><small>Next: full mock exam →</small><span>{html.escape(e[2])}</span></a>'
+    page = f"""
+<header class="hero">
+  <div class="kicker">Revision drill · {html.escape(weight)}</div>
+  <h1>{html.escape(title)}</h1>
+  <p class="dek">{dek}</p>
+  <span class="level">Tricky</span>
+  <div class="byline"><span><b>{SITE}</b></span><span>About {read} min read</span><span>{nq} tricky questions</span><span>TOGAF Standard, 10th Edition</span></div>
+</header>
+<div class="layout">
+  <aside class="toc">
+    <details open><summary style="list-style:none"><h4>In this drill</h4></summary>
+    <ol>{toc_items}</ol></details>
+  </aside>
+  <article>
+{body}
+    <section class="quiz-head" id="quiz">
+      <div class="kicker">Tricky drill</div>
+      <h2>{html.escape(title)}: drill</h2>
+      <p>{nq} questions in {mins} minutes, deliberately harder than the real exam: near-miss wording, \"which is NOT\", statement combinations and look-alike options. Submit to see your score by topic and the reasoning for every option.</p>
+    </section>
+    <div class="controls sticky">
+      <button id="startBtn">Start {mins}-min timer</button>
+      <span id="answered"></span>
+      <span id="timer">{mins}:00</span>
+    </div>
+    <div id="questions"></div>
+    <div class="controls">
+      <button id="submitBtn">Submit &amp; show reasoning</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <span id="score"></span>
+    </div>
+    <div id="breakdown" hidden></div>
+    <nav class="pager">{prev_link}{next_link}</nav>
+  </article>
+</div>
+<script>if (window.innerWidth < 980) document.querySelector(".toc details").removeAttribute("open");</script>
+<script>
+window.QUIZ_MINUTES = {mins};
 const QUESTIONS = {questions};
 {QUIZ_JS}
 </script>"""
@@ -276,11 +358,32 @@ const QUESTIONS = {questions};
     return file
 
 
+def build_redirects():
+    for old, idx in OLD_EXAM_FILES.items():
+        new = EXAMS[idx][3]
+        (ROOT / old).write_text(f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url={new}">
+<link rel="canonical" href="{new}"><title>Moved</title></head>
+<body><p>This mock exam has moved to <a href="{new}">{new}</a>.</p></body></html>
+""")
+
+
 def build_index(published_count):
     sections = {}
     for d in DAYS:
         sections.setdefault(d[1], []).append(d)
     parts = []
+    rev_tiles = []
+    for key, rtitle, rfile, rdek, rmins, weight in REVISION:
+        if (ROOT / f"content/rev_{key}.questions.js").exists():
+            rev_tiles.append(f'<a class="tile" href="{rfile}"><div class="n">Revision drill</div>'
+                             f'<div class="t">{html.escape(rtitle)}</div><div class="d">{rdek}</div>'
+                             f'<div class="lvl">{html.escape(weight)} · {rmins} min</div></a>')
+    if rev_tiles:
+        parts.append('<h2>Start here: revision where Part 1 takes its marks</h2>'
+                     '<p class="dek" style="margin:0 0 16px">The Concepts and ADM sections are 22 of the 40 Part 1 questions. '
+                     'Work through these drills, then take the three mock exams in order.</p>'
+                     f'<div class="grid">{"".join(rev_tiles)}</div>')
     for name, items in sections.items():
         tiles = []
         if name == PRACTICE:
@@ -314,6 +417,8 @@ def build_readme():
         for n, _, title, file, _ in DAYS)
     exam_rows = "\n".join(f"- [{title}]({file}) ({level})" for _, level, title, file, _ in EXAMS
                           if (ROOT / file).exists())
+    rev_rows = "\n".join(f"- [{rtitle}]({rfile}): {weight}" for _, rtitle, rfile, _, _, weight in REVISION
+                         if (ROOT / rfile).exists())
     (ROOT / "README.md").write_text(f"""# TOGAF Explained: 25-Day Study Guide
 
 A 25-day study programme for the **TOGAF Standard, 10th Edition** (Foundation and Practitioner). Each day has an explainer-style lesson and an interactive timed test with scoring and detailed reasoning for every option. Days 23–25 use Part 2 (Practitioner) scenario questions with 5/3/1/0 gradient scoring.
@@ -324,9 +429,13 @@ A 25-day study programme for the **TOGAF Standard, 10th Edition** (Foundation an
 |---|---|---|
 {rows}
 
+## Revision drills
+
+{rev_rows}
+
 ## Part 1 (Foundation) mock exams
 
-Three full-length mock exams in the real exam format: 40 questions, 60 minutes, 60% to pass.
+Three full-length mock exams in the real exam format (40 questions, 60 minutes, 60% to pass), weighted like the real paper: Concepts 8, ADM 14, ADM Techniques 6, Applying the ADM 4, Architecture Governance 3, Architecture Content 5.
 
 {exam_rows}
 
@@ -351,6 +460,10 @@ if __name__ == "__main__":
     for i, e in enumerate(EXAMS):
         if (ROOT / f"content/exam{e[0]}.questions.js").exists():
             print("built", build_exam(i))
+    for i, r in enumerate(REVISION):
+        if (ROOT / f"content/rev_{r[0]}.questions.js").exists():
+            print("built", build_revision(i))
+    build_redirects()
     build_index(len(published))
     build_readme()
     print("built index.html, README.md")

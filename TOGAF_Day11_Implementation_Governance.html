@@ -521,7 +521,9 @@ const QUESTIONS = [
         if (document.getElementById("q" + i).classList.contains("correct")) topics[t][0]++;
       });
       let rows = "";
-      Object.entries(topics).forEach(([t, [c, n]]) => {
+      const order = window.TOPIC_ORDER || [];
+      const rank = t => (order.indexOf(t) + 1) || 999;
+      Object.entries(topics).sort((x, y) => rank(x[0]) - rank(y[0])).forEach(([t, [c, n]]) => {
         const p = Math.round(c / n * 100);
         rows += `<tr><td>${t}</td><td>${c} / ${n}</td><td><span class="bar"><i style="width:${p}%"></i></span></td><td class="${p >= 60 ? "ok" : "weak"}">${p >= 60 ? "OK" : "Revise"}</td></tr>`;
       });

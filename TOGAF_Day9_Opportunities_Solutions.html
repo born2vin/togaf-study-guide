@@ -277,7 +277,9 @@ a.tile:hover .t { color: var(--red); }
 <ul>
   <li>Generate the <b>initial complete version of the Architecture Roadmap</b>, based on the gap analysis and candidate roadmap components from Phases B, C and D.</li>
   <li>Determine whether an <b>incremental approach</b> is required, and if so identify <b>Transition Architectures</b> that will deliver continuous business value.</li>
+  <li><b>Define the overall Solution Building Blocks (SBBs)</b> to finalize the Target Architecture, based on the ABBs.</li>
 </ul>
+<div class="card tip trap">Phase E has <b>three</b> objectives in the 10th Edition. The third, defining the overall <b>SBBs</b> based on the <b>ABBs</b>, is easy to miss, and it is why SBBs are first firmly defined in Phase E.</div>
 
 <h2 id="steps"><span class="num">03</span>Steps</h2>
 <ol>
@@ -315,7 +317,7 @@ a.tile:hover .t { color: var(--red); }
 <table>
   <tr><th>Technique</th><th>Purpose</th></tr>
   <tr><td><b>Consolidated Gaps, Solutions and Dependencies matrix</b></td><td>Brings together all gaps from Phases B–D with potential solutions and their dependencies</td></tr>
-  <tr><td><b>Implementation Factor Assessment and Deduction matrix</b></td><td>Records factors that affect the implementation (risks, issues, assumptions, dependencies), with their descriptions, deductions and impacts</td></tr>
+  <tr><td><b>Implementation Factor Catalog</b> (called the Implementation Factor Assessment and Deduction matrix in earlier editions)</td><td>Records factors that affect the implementation (risks, issues, assumptions, dependencies), with their descriptions, deductions and impacts</td></tr>
   <tr><td><b>Architecture Definition Increments table</b></td><td>Lists the projects and the increments (Transition Architectures) each will deliver</td></tr>
   <tr><td><b>Transition Architecture State Evolution table</b></td><td>Shows the state of each architecture building block in each Transition Architecture</td></tr>
   <tr><td><b>Business Value Assessment</b></td><td>A matrix of value against risk to help prioritise work packages</td></tr>
@@ -404,9 +406,9 @@ const QUESTIONS = [
     a: 3,
     r: "Phase E creates an <b>initial version</b> of the Implementation and Migration Plan. It is <b>finalized in Phase F</b>. The plan is not an Architecture Contract, and it is not created in Phase G." },
   { q: "Which Phase E technique records factors that affect implementation, such as risks, issues, assumptions and dependencies, with their deductions and impacts?",
-    o: ["Business Scenario","Stakeholder Map Matrix","Implementation Factor Assessment and Deduction matrix","Application Portfolio catalog"],
+    o: ["Business Scenario","Stakeholder Map Matrix","Implementation Factor Catalog","Application Portfolio catalog"],
     a: 2,
-    r: "The <b>Implementation Factor Assessment and Deduction matrix</b> records the factors affecting implementation and what they mean for the plan. The other options are unrelated techniques and artifacts from other phases." },
+    r: "The <b>Implementation Factor Catalog</b> (formerly the Implementation Factor Assessment and Deduction matrix) records the factors affecting implementation and what they mean for the plan. The other options are unrelated techniques and artifacts from other phases." },
   { q: "Which table shows the state of each architecture building block in each Transition Architecture?",
     o: ["Transition Architecture State Evolution table","Architecture Definition Increments table","Business Value Assessment matrix","Technology Standards catalog"],
     a: 0,
@@ -530,7 +532,9 @@ const QUESTIONS = [
         if (document.getElementById("q" + i).classList.contains("correct")) topics[t][0]++;
       });
       let rows = "";
-      Object.entries(topics).forEach(([t, [c, n]]) => {
+      const order = window.TOPIC_ORDER || [];
+      const rank = t => (order.indexOf(t) + 1) || 999;
+      Object.entries(topics).sort((x, y) => rank(x[0]) - rank(y[0])).forEach(([t, [c, n]]) => {
         const p = Math.round(c / n * 100);
         rows += `<tr><td>${t}</td><td>${c} / ${n}</td><td><span class="bar"><i style="width:${p}%"></i></span></td><td class="${p >= 60 ? "ok" : "weak"}">${p >= 60 ? "OK" : "Revise"}</td></tr>`;
       });
